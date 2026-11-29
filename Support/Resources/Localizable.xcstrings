@@ -1765,6 +1765,26 @@
         }
       }
     },
+    "Do you trust “%@”?": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%@” deposuna güveniyor musunuz?"
+          }
+        }
+      }
+    },
+    "Don't Open": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Açma"
+          }
+        }
+      }
+    },
     "Double-click to switch to %@.": {
       "localizations": {
         "tr": {
@@ -2177,6 +2197,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Geçmiş"
+          }
+        }
+      }
+    },
+    "Hooks (scripts Git runs automatically)": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hook'lar (Git'in otomatik çalıştırdığı script'ler)"
           }
         }
       }
@@ -2893,6 +2923,16 @@
         }
       }
     },
+    "Open this repository in GitDesk first and review its settings.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Önce bu depoyu GitDesk'te açıp ayarlarını gözden geçirin."
+          }
+        }
+      }
+    },
     "Opening repository…": {
       "localizations": {
         "tr": {
@@ -3397,6 +3437,16 @@
         }
       }
     },
+    "Repositories you clone never contain these settings; they come from a folder someone else prepared, such as a downloaded archive.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Klonladığınız depolar bu ayarları asla içermez; bunlar başkasının hazırladığı bir klasörden, örneğin indirilmiş bir arşivden gelir."
+          }
+        }
+      }
+    },
     "Repository": {
       "localizations": {
         "tr": {
@@ -3643,6 +3693,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Commit'lerinizi uzak depoya gönder (⇧⌘↑)"
+          }
+        }
+      }
+    },
+    "Settings that run programs": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Program çalıştıran ayarlar"
           }
         }
       }
@@ -4383,6 +4443,16 @@
         }
       }
     },
+    "This repository's own settings tell Git to run the programs below. Git runs them during everyday actions like showing changes, committing or switching branches. Only continue if you know where this repository came from.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu deponun kendi ayarları, Git'e aşağıdaki programları çalıştırmasını söylüyor. Git bunları değişiklikleri göstermek, commit'lemek veya branch değiştirmek gibi günlük işlemler sırasında çalıştırır. Yalnızca bu deponun nereden geldiğini biliyorsanız devam edin."
+          }
+        }
+      }
+    },
     "Title": {
       "localizations": {
         "tr": {
@@ -4409,6 +4479,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Güven"
+          }
+        }
+      }
+    },
+    "Trust and Open": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Güven ve Aç"
           }
         }
       }
@@ -4849,6 +4929,16 @@
         }
       }
     },
+    "“%@” is a symbolic link. For safety, GitDesk doesn't edit files through links; resolve it in an editor.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%@” bir sembolik bağlantı. Güvenlik için GitDesk bağlantılar üzerinden dosya düzenlemez; bir düzenleyicide çözün."
+          }
+        }
+      }
+    },
     "“%@” is not a Git repository.": {
       "localizations": {
         "tr": {
@@ -4865,6 +4955,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "“%@” geçerli bir ad değil."
+          }
+        }
+      }
+    },
+    "“%@” is outside the repository, so GitDesk won't touch it.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%@” deponun dışında olduğu için GitDesk ona dokunmaz."
           }
         }
       }

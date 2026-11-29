@@ -10,15 +10,15 @@ extension RepositoryModel {
     }
 
     func openOnHost(commit sha: String) {
-        if let url = pullRequests?.hosting.commitURL(sha) { NSWorkspace.shared.open(url) }
+        if let url = pullRequests?.hosting.commitURL(sha) { SystemActions.openWebPage(url) }
     }
 
     func openOnHost(branch name: String) {
-        if let url = pullRequests?.hosting.branchURL(name) { NSWorkspace.shared.open(url) }
+        if let url = pullRequests?.hosting.branchURL(name) { SystemActions.openWebPage(url) }
     }
 
     func openRepositoryOnHost() {
-        if let url = pullRequests?.hosting.webURL { NSWorkspace.shared.open(url) }
+        if let url = pullRequests?.hosting.webURL { SystemActions.openWebPage(url) }
     }
 
     /// The current branch's upstream name on origin (e.g. "feature/login"), if it was published.

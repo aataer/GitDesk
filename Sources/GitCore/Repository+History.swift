@@ -7,7 +7,7 @@ extension Repository {
     /// uncommitted lines).
     @concurrent
     public func blame(path: String, at revision: String? = nil) async throws -> BlameResult {
-        var arguments = ["blame", "--porcelain"]
+        var arguments = ["blame", "--porcelain", "--no-textconv"]
         if let revision { arguments.append(revision) }
         let output = try await git.run(arguments + ["--", path])
         return BlameParser.parse(String(decoding: output.standardOutput, as: UTF8.self))
@@ -26,7 +26,7 @@ extension Repository {
     /// The change one commit made to `path` (works for the commit that renamed it, too).
     @concurrent
     public func diff(forCommit sha: String, path: String) async throws -> FileDiff {
-        let output = try await git.run(["show", "--no-color", "--no-ext-diff", "--format=", "-M",
+        let output = try await git.run(["show", "--no-color", "--no-ext-diff", "--no-textconv", "--format=", "-M",
                                         "--diff-merges=first-parent", sha, "--", path])
         return DiffParser.parse(output.standardOutput, path: path)
     }
@@ -47,6 +47,10 @@ extension Repository {
     @concurrent
     public func checkOutRequest(_ request: PullRequest, from hosting: HostingRepository, remote: String = "origin")
         async throws -> String {
+        // The head branch name comes from the server (anyone can open a PR): validate it as a ref.
+        if !request.isFromFork, await !isValidBranchName(request.headBranch) {
+            throw RepositoryError.invalidBranchName(request.headBranch)
+        }
         let branch = request.isFromFork ? "pr/\(request.number)" : request.headBranch
         let remoteRef = request.isFromFork ? "refs/remotes/\(remote)/pr/\(request.number)"
                                            : "refs/remotes/\(remote)/\(request.headBranch)"

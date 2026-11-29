@@ -119,7 +119,9 @@ public struct Repository: Sendable {
     /// Diff of a working-tree change (staged, unstaged or untracked).
     @concurrent
     public func diff(for change: FileChange) async throws -> FileDiff {
-        let base = ["diff", "--no-color", "--no-ext-diff", "--patch", "-M"]
+        // --no-textconv: textconv drivers are programs from config; also, their output could not be
+        // applied back as a patch when staging hunks or lines.
+        let base = ["diff", "--no-color", "--no-ext-diff", "--no-textconv", "--patch", "-M"]
         let output: GitOutput
         switch change.area {
         case .staged:
@@ -130,7 +132,7 @@ public struct Repository: Sendable {
             output = try await git.run(base + ["--", change.path])
         case .untracked:
             // Exit code 1 means "there are differences", which is always true here.
-            output = try await git.run(["diff", "--no-color", "--no-ext-diff", "--no-index", "--",
+            output = try await git.run(["diff", "--no-color", "--no-ext-diff", "--no-textconv", "--no-index", "--",
                                         "/dev/null", change.path], allowedExitCodes: [0, 1])
         }
         return DiffParser.parse(output.standardOutput, path: change.path)
@@ -141,7 +143,7 @@ public struct Repository: Sendable {
     public func diff(forCommit sha: String, file: FileChange) async throws -> FileDiff {
         var paths = [file.path]
         if let original = file.originalPath { paths.insert(original, at: 0) }
-        let output = try await git.run(["show", "--no-color", "--no-ext-diff", "--format=", "-M",
+        let output = try await git.run(["show", "--no-color", "--no-ext-diff", "--no-textconv", "--format=", "-M",
                                         "--diff-merges=first-parent", sha, "--"] + paths)
         return DiffParser.parse(output.standardOutput, path: file.path)
     }
@@ -215,8 +217,28 @@ public struct Repository: Sendable {
     public func trashUntracked(paths: [String]) async throws {
         for path in paths {
             try Task.checkCancellation()
-            try FileManager.default.trashItem(at: rootURL.appending(path: path), resultingItemURL: nil)
+            // Trashing a symlink moves the link itself, never its target.
+            try FileManager.default.trashItem(at: try workingFileURL(path, allowSymlink: true), resultingItemURL: nil)
         }
+    }
+
+    /// A file inside the working tree, refusing paths that leave the repository and (unless allowed)
+    /// symlinks: a crafted conflict must not make GitDesk read or overwrite e.g. ~/.ssh/authorized_keys.
+    func workingFileURL(_ path: String, allowSymlink: Bool = false) throws -> URL {
+        let root = rootURL.standardizedFileURL.resolvingSymlinksInPath().path(percentEncoded: false)
+        let rootPrefix = root.hasSuffix("/") ? root : root + "/"
+        let url = rootURL.appending(path: path).standardizedFileURL
+        // Resolve symlinks in the parent folders only; the file itself is checked below.
+        let parent = url.deletingLastPathComponent().resolvingSymlinksInPath().path(percentEncoded: false)
+        let parentPrefix = parent.hasSuffix("/") ? parent : parent + "/"
+        guard parentPrefix.hasPrefix(rootPrefix), !path.isEmpty else {
+            throw RepositoryError.outsideRepository(path)
+        }
+        if !allowSymlink,
+           (try? url.resourceValues(forKeys: [.isSymbolicLinkKey]))?.isSymbolicLink == true {
+            throw RepositoryError.symbolicLink(path)
+        }
+        return url
     }
 
     // MARK: Commits
@@ -323,13 +345,13 @@ public struct Repository: Sendable {
 
     @concurrent
     public func readWorkingFile(_ path: String) async throws -> Data {
-        try Data(contentsOf: rootURL.appending(path: path))
+        try Data(contentsOf: try workingFileURL(path))
     }
 
     /// Writes the resolved content and stages it (marks the conflict resolved).
     @concurrent
     public func resolveConflict(path: String, content: Data) async throws {
-        try content.write(to: rootURL.appending(path: path), options: .atomic)
+        try content.write(to: try workingFileURL(path), options: .atomic)
         _ = try await git.run(["add", "--", path], isQuery: false)
     }
 

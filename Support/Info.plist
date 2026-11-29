@@ -52,7 +52,13 @@
     <string>$(SPARKLE_FEED_URL)</string>
     <key>SUPublicEDKey</key>
     <string>$(SPARKLE_PUBLIC_KEY)</string>
-    <key>SUEnableAutomaticChecks</key>
+    <!-- Privacy: no automatic update checks until the user agrees (Sparkle asks on the second launch). -->
+    <key>SUEnableSystemProfiling</key>
+    <false/>
+    <!-- Security: verify the EdDSA signature before unpacking an update, and require a signed feed. -->
+    <key>SUVerifyUpdateBeforeExtraction</key>
+    <true/>
+    <key>SURequireSignedFeed</key>
     <true/>
     <key>NSHighResolutionCapable</key>
     <true/>

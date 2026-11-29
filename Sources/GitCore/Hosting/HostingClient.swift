@@ -6,11 +6,22 @@ public struct HostingClient: Sendable {
     private let token: String?
     private let session: URLSession
 
-    public init(repository: HostingRepository, token: String?, session: URLSession = .shared) {
+    public init(repository: HostingRepository, token: String?, session: URLSession? = nil) {
         self.repository = repository
         self.token = token
-        self.session = session
+        self.session = session ?? Self.secureSession
     }
+
+    /// No disk cache or cookies for API traffic, and redirects only within the same host so a token
+    /// is never forwarded to another server.
+    static let secureSession: URLSession = {
+        let configuration = URLSessionConfiguration.ephemeral
+        configuration.urlCache = nil
+        configuration.httpCookieStorage = nil
+        configuration.httpShouldSetCookies = false
+        configuration.tlsMinimumSupportedProtocolVersion = .TLSv12
+        return URLSession(configuration: configuration, delegate: SameHostRedirects(), delegateQueue: nil)
+    }()
 
     public var isAuthenticated: Bool { token != nil }
 
@@ -73,6 +84,7 @@ public struct HostingClient: Sendable {
                       json: [String: Any]? = nil) async throws -> Data {
         // Built as a string: `projectID` is already percent-encoded and must stay that way.
         var components = URLComponents(string: repository.apiBaseURL.absoluteString + "/" + path)!
+        guard components.scheme == "https" else { throw HostingError.server(status: 0, message: "HTTPS only") }
         if !query.isEmpty { components.queryItems = query.sorted { $0.key < $1.key }.map(URLQueryItem.init) }
         var request = URLRequest(url: components.url!)
         request.httpMethod = method
@@ -181,5 +193,18 @@ public struct HostingClient: Sendable {
 
     static func decodeGitLabMergeRequest(_ data: Data) throws -> PullRequest {
         convert(try decoder().decode(GitLabMergeRequest.self, from: data))
+    }
+}
+
+/// Follows a redirect only when it stays on the same https host (and so keeps the token there).
+private final class SameHostRedirects: NSObject, URLSessionTaskDelegate, Sendable {
+    // Completion-handler form: the async overload of this Objective-C delegate method crashes the
+    // Swift 6.3 compiler.
+    func urlSession(_ session: URLSession, task: URLSessionTask, willPerformHTTPRedirection response: HTTPURLResponse,
+                    newRequest request: URLRequest, completionHandler: @escaping @Sendable (URLRequest?) -> Void) {
+        let from = task.originalRequest?.url
+        let to = request.url
+        let sameHost = to?.scheme == "https" && from?.host()?.lowercased() == to?.host()?.lowercased()
+        completionHandler(sameHost ? request : nil)
     }
 }

@@ -40,7 +40,13 @@ final class FileInspectorModel {
 
     func open() async {
         do {
-            repository = try await Repository.open(at: URL(filePath: target.repositoryPath, directoryHint: .isDirectory))
+            let opened = try await Repository.open(at: URL(filePath: target.repositoryPath, directoryHint: .isDirectory))
+            let report = try await RepositoryTrust.report(for: opened)
+            guard TrustStore.isTrusted(report, at: opened.rootURL) else {
+                openError = String(localized: "Open this repository in GitDesk first and review its settings.")
+                return
+            }
+            repository = opened
         } catch is CancellationError {
         } catch {
             openError = error.localizedDescription

@@ -44,7 +44,7 @@ struct NewPullRequestSheet: View {
 
             HStack {
                 Button("Open in Browser Instead") {
-                    NSWorkspace.shared.open(pullRequests.hosting.newRequestURL(branch: headBranch,
+                    SystemActions.openWebPage(pullRequests.hosting.newRequestURL(branch: headBranch,
                                                                               base: baseBranch.isEmpty ? nil : baseBranch))
                     dismiss()
                 }
@@ -78,7 +78,7 @@ struct NewPullRequestSheet: View {
             defer { isCreating = false }
             do {
                 let created = try await pullRequests.create(request)
-                NSWorkspace.shared.open(created.webURL)
+                SystemActions.openWebPage(created.webURL)
                 dismiss()
             } catch {
                 errorMessage = error.localizedDescription

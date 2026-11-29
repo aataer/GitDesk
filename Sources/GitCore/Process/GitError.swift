@@ -21,10 +21,12 @@ public struct GitError: Error, Sendable, LocalizedError {
     public var errorDescription: String? { message }
 }
 
-public enum RepositoryError: Error, Sendable, LocalizedError {
+public enum RepositoryError: Error, Sendable, Equatable, LocalizedError {
     case gitNotFound
     case notARepository(URL)
     case invalidBranchName(String)
+    case outsideRepository(String)
+    case symbolicLink(String)
 
     public var errorDescription: String? {
         switch self {
@@ -34,6 +36,10 @@ public enum RepositoryError: Error, Sendable, LocalizedError {
             String(localized: "“\(url.lastPathComponent)” is not a Git repository.")
         case .invalidBranchName(let name):
             String(localized: "“\(name)” is not a valid name.")
+        case .outsideRepository(let path):
+            String(localized: "“\(path)” is outside the repository, so GitDesk won't touch it.")
+        case .symbolicLink(let path):
+            String(localized: "“\(path)” is a symbolic link. For safety, GitDesk doesn't edit files through links; resolve it in an editor.")
         }
     }
 }

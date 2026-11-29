@@ -123,6 +123,12 @@ public struct GitRunner: Sendable {
             "-c", "core.quotepath=false",
             "-c", "color.ui=false",
             "-c", "core.pager=cat",
+            // Security: a repository's config can name a program to run as its file-system monitor,
+            // and git runs it on every `status`. GitDesk runs status as soon as a repository opens,
+            // so it never uses a configured fsmonitor.
+            "-c", "core.fsmonitor=false",
+            // Never allow the `ext::` transport (runs arbitrary commands), even if config allows it.
+            "-c", "protocol.ext.allow=never",
         ]
         if isQuery { options.insert("--no-optional-locks", at: 0) }
         return options

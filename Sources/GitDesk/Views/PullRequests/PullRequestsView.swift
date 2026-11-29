@@ -70,7 +70,7 @@ private struct PullRequestsContent: View {
             List(requests) { request in
                 PullRequestRow(request: request, isCurrentBranch: request.headBranch == model.status.branch.headName)
                     .contextMenu {
-                        Button("Open in Browser") { NSWorkspace.shared.open(request.webURL) }
+                        Button("Open in Browser") { SystemActions.openWebPage(request.webURL) }
                         Button("Check Out Branch") { model.checkOut(request) }
                             .disabled(!model.status.isClean)
                         Divider()
@@ -79,7 +79,7 @@ private struct PullRequestsContent: View {
             }
             .contextMenu(forSelectionType: PullRequest.ID.self) { _ in } primaryAction: { ids in
                 if let id = ids.first, let request = requests.first(where: { $0.id == id }) {
-                    NSWorkspace.shared.open(request.webURL)
+                    SystemActions.openWebPage(request.webURL)
                 }
             }
         }

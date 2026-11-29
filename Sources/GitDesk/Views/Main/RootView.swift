@@ -5,6 +5,10 @@ struct RootView: View {
     @Binding var repositoryURL: URL?
     @State private var model: RepositoryModel?
     @State private var openingError: String?
+    /// A repository waiting for the user to review the programs its settings would run.
+    @State private var pendingTrust: RepositoryTrustRequired?
+    /// Bumped to load the same URL again (after the user trusted it).
+    @State private var loadGeneration = 0
     /// The URL this window currently claims in the registry.
     @State private var claimedURL: URL?
 
@@ -16,8 +20,9 @@ struct RootView: View {
     private var isEmptyWindow: Bool { model == nil && repositoryURL == nil }
 
     var body: some View {
-        RootContent(model: model, repositoryURL: repositoryURL, openingError: openingError, open: open)
-            .task(id: repositoryURL) { await loadRepository() }
+        RootContent(model: model, repositoryURL: repositoryURL, openingError: openingError,
+                    pendingTrust: pendingTrust, open: open, trust: trustPending, cancelTrust: cancelPending)
+            .task(id: LoadRequest(url: repositoryURL, generation: loadGeneration)) { await loadRepository() }
             .onOpenURL(perform: handleOpenRequest)
             .onDisappear { claim(nil) }
             // Route "open folder" events to an existing window (an empty one first) instead of letting
@@ -50,6 +55,19 @@ struct RootView: View {
         } else {
             openWindow(value: url.canonicalDirectoryURL)
         }
+    }
+
+    private func trustPending() {
+        guard let pending = pendingTrust else { return }
+        TrustStore.trust(pending.report, at: pending.rootURL)
+        pendingTrust = nil
+        loadGeneration += 1 // load again, now trusted
+    }
+
+    private func cancelPending() {
+        pendingTrust = nil
+        claim(nil)
+        repositoryURL = nil
     }
 
     private func claim(_ url: URL?) {
@@ -95,8 +113,10 @@ struct RootView: View {
                 repositoryURL = root
             }
         } catch is CancellationError {
+        } catch let trust as RepositoryTrustRequired {
+            pendingTrust = trust
         } catch {
-            Log.app.error("Couldn't open repository: \(error.localizedDescription, privacy: .public)")
+            Log.app.error("Couldn't open repository: \(error.localizedDescription, privacy: .private)")
             openingError = error.localizedDescription
             claim(nil)
             repositoryURL = nil
@@ -104,14 +124,26 @@ struct RootView: View {
     }
 }
 
+private struct LoadRequest: Hashable {
+    let url: URL?
+    let generation: Int
+}
+
 private struct RootContent: View {
     let model: RepositoryModel?
     let repositoryURL: URL?
     let openingError: String?
+    let pendingTrust: RepositoryTrustRequired?
     let open: (URL) -> Void
+    let trust: () -> Void
+    let cancelTrust: () -> Void
 
     var body: some View {
-        if let model {
+        if let pendingTrust {
+            TrustPromptView(rootURL: pendingTrust.rootURL, report: pendingTrust.report,
+                            trust: trust, cancel: cancelTrust)
+                .navigationTitle(pendingTrust.rootURL.lastPathComponent)
+        } else if let model {
             RepositoryWindow(model: model)
                 .id(model.repository.rootURL)
         } else {

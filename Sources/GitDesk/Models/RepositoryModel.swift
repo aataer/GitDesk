@@ -87,6 +87,12 @@ final class RepositoryModel {
         let (records, continuation) = AsyncStream.makeStream(
             of: GitCommandRecord.self, bufferingPolicy: .bufferingNewest(200))
         let repository = try await Repository.open(at: url, observer: { continuation.yield($0) })
+        // Before running anything that could execute the repository's own programs, make sure the
+        // user agreed to them (rev-parse and `config --list` above/below only read files).
+        let report = try await RepositoryTrust.report(for: repository)
+        guard TrustStore.isTrusted(report, at: repository.rootURL) else {
+            throw RepositoryTrustRequired(rootURL: repository.rootURL, report: report)
+        }
         let model = RepositoryModel(repository: repository, commandRecords: records)
         await model.refresh(reloadHistory: false)
         // `refresh` swallows cancellation; a cancelled open must not hand back a half-loaded model.
@@ -220,7 +226,7 @@ final class RepositoryModel {
         } catch is CancellationError {
             // A newer refresh replaced this one.
         } catch {
-            Log.repository.error("Refresh failed: \(error.localizedDescription, privacy: .public)")
+            Log.repository.error("Refresh failed: \(error.localizedDescription, privacy: .private)")
             refreshErrorMessage = error.localizedDescription
         }
     }
@@ -503,7 +509,7 @@ final class RepositoryModel {
                 commitSummary = parts.first.map(String.init) ?? ""
                 commitDescription = parts.count > 1 ? parts[1].trimmingCharacters(in: .whitespacesAndNewlines) : ""
             } catch {
-                Log.repository.error("Couldn't read last commit message: \(error.localizedDescription, privacy: .public)")
+                Log.repository.error("Couldn't read last commit message: \(error.localizedDescription, privacy: .private)")
             }
         }
     }
@@ -683,7 +689,7 @@ final class RepositoryModel {
             AccessibilityNotification.Announcement(String(localized: "There are conflicts to resolve")).post()
             return false
         } catch {
-            Log.repository.error("Operation failed: \(error.localizedDescription, privacy: .public)")
+            Log.repository.error("Operation failed: \(error.localizedDescription, privacy: .private)")
             presentedError = UserFacingError(error, context: context)
             await refresh(reloadHistory: reloadHistory)
             return false

@@ -15,7 +15,7 @@ public struct HostingCredentials: Sendable {
 
     /// Never prompt: looking up a token must not pop up a sign-in dialog.
     private static let silent = ["GIT_ASKPASS": "/usr/bin/false", "SSH_ASKPASS": "/usr/bin/false",
-                                 "GIT_TERMINAL_PROMPT": "0"]
+                                 "GIT_TERMINAL_PROMPT": "0", "GCM_INTERACTIVE": "never"]
 
     @concurrent
     public func token(for host: String) async -> String? {

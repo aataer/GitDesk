@@ -11,7 +11,27 @@ enum SystemActions {
         NSWorkspace.shared.activateFileViewerSelecting([url])
     }
 
+    /// Opens a file from a repository in its default app. Apps, scripts and other executables are
+    /// shown in Finder instead: "Open" must never run code that came with a repository.
     static func openWithDefaultApp(_ url: URL) {
+        let values = try? url.resourceValues(forKeys: [.contentTypeKey, .isExecutableKey, .isDirectoryKey])
+        let type = values?.contentType ?? .data
+        let runsCode = type.conforms(to: .application) || type.conforms(to: .executable)
+            || type.conforms(to: .script) || type.conforms(to: .applicationBundle)
+            || ["command", "tool", "terminal", "workflow", "action", "scpt", "app", "pkg", "mpkg", "webloc", "inetloc",
+                "fileloc", "url"].contains(url.pathExtension.lowercased())
+            || (values?.isExecutable == true && values?.isDirectory != true)
+        if runsCode {
+            revealInFinder(url)
+        } else {
+            NSWorkspace.shared.open(url)
+        }
+    }
+
+    /// Opens a web page. Only https links: URLs from a server (e.g. a pull request's address) must not
+    /// be able to launch apps or open local files.
+    static func openWebPage(_ url: URL) {
+        guard url.scheme?.lowercased() == "https" else { return }
         NSWorkspace.shared.open(url)
     }
 

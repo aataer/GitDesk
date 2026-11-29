@@ -30,12 +30,12 @@ extension Repository {
         let output: GitOutput
         if file.area == .untracked {
             // Untracked files live in the stash's third parent; show them as new files.
-            output = try await git.run(["diff", "--no-color", "--no-ext-diff", Self.emptyTree,
+            output = try await git.run(["diff", "--no-color", "--no-ext-diff", "--no-textconv", Self.emptyTree,
                                         "\(stash.sha)^3", "--", file.path])
         } else {
             var paths = [file.path]
             if let original = file.originalPath { paths.insert(original, at: 0) }
-            output = try await git.run(["diff", "--no-color", "--no-ext-diff", "-M", "\(stash.sha)^1",
+            output = try await git.run(["diff", "--no-color", "--no-ext-diff", "--no-textconv", "-M", "\(stash.sha)^1",
                                         stash.sha, "--"] + paths)
         }
         return DiffParser.parse(output.standardOutput, path: file.path)
