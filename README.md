@@ -167,6 +167,13 @@ older versions and build delta updates).
 - Commit message suggestions with AI.
 - Bitbucket and Azure DevOps support.
 
+## Security and privacy
+
+No telemetry, no analytics, no accounts. GitDesk asks before running anything a repository's own
+settings would run, and it only talks to your git remotes, your GitHub/GitLab host when you use those
+features, and GitHub for updates if you allow it. Details and how to report a vulnerability:
+[SECURITY.md](SECURITY.md).
+
 ## Contributing
 
 Issues and pull requests are welcome.

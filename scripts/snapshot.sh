@@ -7,7 +7,10 @@ ROOT="${0:A:h:h}"
 REPO="$1"; OUT="$2"; SECTION="${3:-changes}"; FILE="${4:-}"; BLAME="${GITDESK_BLAME:-}"
 APP="${GITDESK_APP:-$ROOT/build/GitDesk.app}"
 
-pkill -x GitDesk || true
+# Quit normally first: a killed app looks like a crash, and macOS then restores all its windows.
+if pgrep -x GitDesk >/dev/null; then
+  osascript -e 'with timeout of 5 seconds' -e 'tell application "GitDesk" to quit' -e 'end timeout' 2>/dev/null || true
+fi
 for _ in {1..25}; do pgrep -x GitDesk >/dev/null || break; sleep 0.2; done
 pkill -9 -x GitDesk 2>/dev/null || true
 rm -rf "$HOME/Library/Saved Application State/dev.gitdesk.GitDesk.savedState"
