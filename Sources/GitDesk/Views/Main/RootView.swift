@@ -1,0 +1,126 @@
+import SwiftUI
+
+/// Shows the welcome screen until a repository is opened in this window.
+struct RootView: View {
+    @Binding var repositoryURL: URL?
+    @State private var model: RepositoryModel?
+    @State private var openingError: String?
+    /// The URL this window currently claims in the registry.
+    @State private var claimedURL: URL?
+
+    @Environment(RecentRepositoriesStore.self) private var recents
+    @Environment(WindowRegistry.self) private var windows
+    @Environment(\.openWindow) private var openWindow
+    @Environment(\.dismiss) private var dismiss
+
+    private var isEmptyWindow: Bool { model == nil && repositoryURL == nil }
+
+    var body: some View {
+        RootContent(model: model, repositoryURL: repositoryURL, openingError: openingError, open: open)
+            .task(id: repositoryURL) { await loadRepository() }
+            .onOpenURL(perform: handleOpenRequest)
+            .onDisappear { claim(nil) }
+            // Route "open folder" events to an existing window (an empty one first) instead of letting
+            // SwiftUI create a new window for every event.
+            .handlesExternalEvents(preferring: isEmptyWindow ? ["*"] : [], allowing: ["*"])
+            #if DEBUG
+            // With GITDESK_BLAME the Blame window takes the snapshot instead.
+            .background(DebugSnapshotAnchor(isEnabled: DebugSnapshot.blamePath == nil && !DebugSnapshot.showsRebase
+                                                && repositoryURL != nil))
+            #endif
+    }
+
+    /// Opens `url` here, unless another window already shows it; then that window comes to the front.
+    private func open(_ url: URL) {
+        let canonical = url.canonicalDirectoryURL
+        if windows.isOpen(canonical), canonical.normalizedDirectoryPath != claimedURL?.normalizedDirectoryPath {
+            openWindow(value: canonical)
+            return
+        }
+        openingError = nil
+        repositoryURL = canonical
+    }
+
+    /// Folders from the Dock, Finder "Open With" or `open -a GitDesk <folder>`. SwiftUI routes the
+    /// event to an empty window when there is one (see `handlesExternalEvents`), otherwise to this one.
+    private func handleOpenRequest(_ url: URL) {
+        guard url.isFileURL else { return }
+        if isEmptyWindow {
+            open(url)
+        } else {
+            openWindow(value: url.canonicalDirectoryURL)
+        }
+    }
+
+    private func claim(_ url: URL?) {
+        if let claimedURL { windows.release(claimedURL) }
+        if let url { windows.claim(url) }
+        claimedURL = url
+    }
+
+    private func loadRepository() async {
+        guard let url = repositoryURL else {
+            model = nil
+            claim(nil)
+            return
+        }
+        if model?.repository.rootURL.normalizedDirectoryPath == url.normalizedDirectoryPath { return }
+        // A restored duplicate of a repository another window already shows: just close this one.
+        // (No openWindow here: this window has the same value, so SwiftUI could hand it back to us
+        // or create yet another copy.)
+        if claimedURL?.normalizedDirectoryPath != url.normalizedDirectoryPath, windows.isOpen(url) {
+            dismiss()
+            return
+        }
+        claim(url)
+        openingError = nil
+        do {
+            let opened = try await RepositoryModel.open(at: url)
+            // A newer request replaced this one while it was loading.
+            guard !Task.isCancelled, repositoryURL == url else { return }
+            let root = opened.repository.rootURL.canonicalDirectoryURL
+            recents.add(root)
+            // A subfolder resolved to a repository another window already shows: use that window.
+            if root != url, windows.isOpen(root) {
+                claim(nil)
+                openWindow(value: root)
+                dismiss()
+                return
+            }
+            model = opened
+            // Opening a subfolder resolves to the repository root; that root is this window's value,
+            // so it is restored on relaunch and recognized as "already open".
+            if root != url {
+                claim(root)
+                repositoryURL = root
+            }
+        } catch is CancellationError {
+        } catch {
+            Log.app.error("Couldn't open repository: \(error.localizedDescription, privacy: .public)")
+            openingError = error.localizedDescription
+            claim(nil)
+            repositoryURL = nil
+        }
+    }
+}
+
+private struct RootContent: View {
+    let model: RepositoryModel?
+    let repositoryURL: URL?
+    let openingError: String?
+    let open: (URL) -> Void
+
+    var body: some View {
+        if let model {
+            RepositoryWindow(model: model)
+                .id(model.repository.rootURL)
+        } else {
+            WelcomeView(
+                isOpening: repositoryURL != nil && openingError == nil,
+                errorMessage: openingError,
+                open: open
+            )
+            .navigationTitle("GitDesk")
+        }
+    }
+}
