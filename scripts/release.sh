@@ -101,7 +101,14 @@ if $PUBLISH; then
   [[ -n "$GITHUB_REPOSITORY" ]] || fail "Set GITHUB_REPOSITORY in Support/GitDesk.xcconfig to publish"
   print "→ Publishing GitHub release v$VERSION on $GITHUB_REPOSITORY"
   ASSETS=("$DMG")
-  [[ -f "$ROOT/build/updates/appcast.xml" ]] && ASSETS+=("$ROOT/build/updates/appcast.xml")
+  if [[ -f "$ROOT/build/updates/appcast.xml" ]]; then
+    ASSETS+=("$ROOT/build/updates/appcast.xml")
+    # The appcast points every listed file (older DMGs, delta updates) at this release: upload them all.
+    for name in $(grep -oE "releases/download/v$VERSION/[^\"]+" "$ROOT/build/updates/appcast.xml" | sed 's#.*/##' | sort -u); do
+      [[ "$ROOT/build/updates/$name" == "$DMG" || "$name" == "${DMG:t}" ]] && continue
+      [[ -f "$ROOT/build/updates/$name" ]] && ASSETS+=("$ROOT/build/updates/$name")
+    done
+  fi
   gh release create "v$VERSION" "${ASSETS[@]}" --repo "$GITHUB_REPOSITORY" \
     --title "GitDesk $VERSION" --generate-notes
 fi
