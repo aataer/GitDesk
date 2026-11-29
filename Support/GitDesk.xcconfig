@@ -1,0 +1,18 @@
+// Single source of truth for the app's identity and version.
+// Used by GitDesk.xcodeproj and by scripts/bundle.sh.
+PRODUCT_BUNDLE_IDENTIFIER = dev.gitdesk.GitDesk
+MARKETING_VERSION = 0.1.0
+CURRENT_PROJECT_VERSION = 1
+MACOSX_DEPLOYMENT_TARGET = 15.0
+
+// Auto-updates (Sparkle). Run scripts/sparkle-setup.sh to fill these in. Empty = updates off.
+// Note: "//" starts a comment in xcconfig files, so write URLs as https:/$()/example.com/appcast.xml
+SPARKLE_FEED_URL = https:/$()/github.com/aataer/GitDesk/releases/latest/download/appcast.xml
+SPARKLE_PUBLIC_KEY = fGj9yZ70S+X+BOKIvY4b5Hh8wlmZKi59cRntKEgprsY=
+
+// Releases and the update feed live on this GitHub repository (it must be public so the app can
+// download updates): https:/$()/github.com/<GITHUB_REPOSITORY>/releases
+GITHUB_REPOSITORY = aataer/GitDesk
+
+// Set your Apple Developer team ID here (or in Xcode ▸ Signing & Capabilities) to sign for distribution.
+DEVELOPMENT_TEAM = ASSZ4BRRKF
