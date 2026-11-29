@@ -1,8 +1,8 @@
 // Single source of truth for the app's identity and version.
 // Used by GitDesk.xcodeproj and by scripts/bundle.sh.
 PRODUCT_BUNDLE_IDENTIFIER = dev.gitdesk.GitDesk
-MARKETING_VERSION = 0.1.0
-CURRENT_PROJECT_VERSION = 1
+MARKETING_VERSION = 0.2.0
+CURRENT_PROJECT_VERSION = 2
 MACOSX_DEPLOYMENT_TARGET = 15.0
 
 // Auto-updates (Sparkle). Run scripts/sparkle-setup.sh to fill these in. Empty = updates off.

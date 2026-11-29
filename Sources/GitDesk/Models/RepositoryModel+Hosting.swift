@@ -2,7 +2,7 @@ import AppKit
 import GitCore
 
 extension RepositoryModel {
-    /// Reads origin's URL and sets up pull requests when it's GitHub or GitLab.
+    /// Reads origin's URL and sets up pull requests when it's GitHub, GitLab, Bitbucket or Azure DevOps.
     func refreshHosting() async {
         let hosting = await repository.remoteURL().flatMap(HostingRepository.init(remoteURL:))
         guard hosting != pullRequests?.hosting else { return }

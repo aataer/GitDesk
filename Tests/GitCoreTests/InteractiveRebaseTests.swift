@@ -89,3 +89,114 @@ struct InteractiveRebaseTests {
         #expect(try await subjects().last == "Initial")
     }
 }
+
+/// History: Base ─ A ─ B ─ M ─ D ─ E, where M merges a side branch (C, branched off Base).
+struct InteractiveRebaseMergeTests {
+    let directory: URL
+    let repository: Repository
+
+    init() async throws {
+        directory = URL.temporaryDirectory.appending(path: "GitCoreRebaseMerges-\(UUID().uuidString)")
+        repository = try await Repository.initialize(at: directory)
+        for (key, value) in [("user.name", "Test"), ("user.email", "t@example.com"), ("commit.gpgsign", "false")] {
+            _ = try await repository.git.run(["config", key, value], isQuery: false)
+        }
+        try await add("Base")
+        _ = try await repository.git.run(["branch", "side"], isQuery: false)
+        try await add("A")
+        try await add("B")
+        _ = try await repository.git.run(["switch", "--quiet", "side"], isQuery: false)
+        try await add("C")
+        _ = try await repository.git.run(["switch", "--quiet", "-"], isQuery: false)
+        _ = try await repository.git.run(["merge", "--no-ff", "--quiet", "-m", "Merge side", "side"], isQuery: false)
+        try await add("D")
+        try await add("E")
+    }
+
+    private func add(_ name: String) async throws {
+        try Data("\(name)\n".utf8).write(to: directory.appending(path: "\(name).txt"))
+        try await repository.stageAll()
+        try await repository.commit(message: "Add \(name)", amend: false)
+    }
+
+    private func steps() async throws -> [RebaseStep] {
+        let a = try #require(try await repository.log().first { $0.subject == "Add A" })
+        return try await repository.commitsForRebase(from: a).map { RebaseStep(commit: $0) }
+    }
+
+    @Test func rewordsAndFixesUpWhileKeepingTheMerge() async throws {
+        var plan = try await steps()
+        #expect(Set(plan.map(\.commit.subject)) == ["Add A", "Add B", "Add C", "Merge side", "Add D", "Add E"])
+        func index(_ subject: String) throws -> Int { try #require(plan.firstIndex { $0.commit.subject == subject }) }
+
+        plan[try index("Add A")].action = .reword
+        plan[try index("Add A")].message = "Add A, renamed"
+        plan[try index("Merge side")].action = .reword
+        plan[try index("Merge side")].message = "Merge the side branch"
+        plan[try index("Add E")].action = .fixup // into D
+        plan[try index("Add B")].action = .drop
+
+        try await repository.interactiveRebase(plan)
+
+        let firstParent = try await repository.git.run(["log", "--first-parent", "--format=%s"]).text
+            .split(separator: "\n").map(String.init)
+        #expect(firstParent == ["Add D", "Merge the side branch", "Add A, renamed", "Add Base"])
+        let merge = try #require(try await repository.log().first { $0.subject == "Merge the side branch" })
+        #expect(merge.isMerge)
+        #expect(try await repository.log().contains { $0.subject == "Add C" })
+        #expect(FileManager.default.fileExists(atPath: directory.appending(path: "E.txt").path(percentEncoded: false)))
+        #expect(FileManager.default.fileExists(atPath: directory.appending(path: "B.txt").path(percentEncoded: false)) == false)
+        #expect(try await repository.status().operation == nil)
+    }
+
+    @Test func droppingAllOfAMergedBranchNeverRewordsAnotherCommit() async throws {
+        var plan = try await steps()
+        plan[plan.firstIndex { $0.commit.subject == "Add C" }!].action = .drop
+        plan[plan.firstIndex { $0.commit.isMerge }!].action = .reword
+        plan[plan.firstIndex { $0.commit.isMerge }!].message = "Renamed merge"
+
+        try await repository.interactiveRebase(plan)
+        let subjects = try await repository.log().map(\.subject)
+        #expect(subjects == ["Add E", "Add D", "Add B", "Add A", "Add Base"])
+    }
+
+    @Test func refusesCombiningAcrossBranches() async throws {
+        let plan = try await steps()
+        let merge = try #require(plan.first { $0.commit.isMerge })
+        let d = try #require(plan.first { $0.commit.subject == "Add D" })
+        let b = try #require(plan.first { $0.commit.subject == "Add B" })
+        let e = try #require(plan.first { $0.commit.subject == "Add E" })
+        #expect(RebasePlanRules.allowedActions(for: merge, in: plan) == [.pick, .reword])
+        #expect(RebasePlanRules.allowedActions(for: d, in: plan).contains(.fixup) == false) // parent is the merge
+        #expect(RebasePlanRules.allowedActions(for: b, in: plan).contains(.squash))
+        #expect(RebasePlanRules.allowedActions(for: e, in: plan).contains(.squash))
+
+        var bad = plan
+        bad[bad.firstIndex { $0.id == d.id }!].action = .fixup
+        await #expect(throws: InteractiveRebaseError.cannotCombineAcrossBranches) {
+            try await repository.interactiveRebase(bad)
+        }
+        var droppedMerge = plan
+        droppedMerge[droppedMerge.firstIndex { $0.id == merge.id }!].action = .drop
+        await #expect(throws: InteractiveRebaseError.mergeCanOnlyBeKeptOrReworded) {
+            try await repository.interactiveRebase(droppedMerge)
+        }
+    }
+
+    @Test func editorScriptRefusesACombineThatDoesNotFollowItsParent() async throws {
+        // Bypass the Swift-side rules: the script must still stop git before anything changes.
+        let before = try await repository.resolve("HEAD")
+        let plan = try await steps()
+        let c = try #require(plan.first { $0.commit.subject == "Add C" })
+        // C's parent (Base) is the rebase base, not a pick in the todo.
+        let work = repository.gitDirectoryURL.appending(path: "gitdesk-rebase-test", directoryHint: .isDirectory)
+        try FileManager.default.createDirectory(at: work, withIntermediateDirectories: true)
+        var forced = plan
+        forced[forced.firstIndex { $0.id == c.id }!].action = .fixup
+        await #expect(throws: InteractiveRebaseError.cannotCombineAcrossBranches) {
+            try await repository.rebasePreservingMergesForTesting(forced, work: work)
+        }
+        #expect(try await repository.resolve("HEAD") == before)
+        #expect(try await repository.status().operation == nil)
+    }
+}

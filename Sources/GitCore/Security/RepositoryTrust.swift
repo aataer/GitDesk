@@ -54,19 +54,28 @@ public enum RepositoryTrust {
     }
 
     /// Reads the repository's own config and hooks. Never runs anything from the repository:
-    /// `git config --list --local` only parses the file.
+    /// `git config --list` only parses files.
+    ///
+    /// Both the repository config and the per-worktree `config.worktree` count (the latter applies
+    /// when `extensions.worktreeConfig` is on, also in the main worktree). Hooks live in the common
+    /// git directory, which for a linked worktree is not the worktree's own git directory.
     @concurrent
     public static func report(for repository: Repository) async throws -> RepositoryTrustReport {
-        let output = try await repository.git.run(["config", "--list", "--local", "-z"])
+        let output = try await repository.git.run(["config", "--list", "--show-scope", "-z"])
         var risky: [String] = []
-        for entry in output.text.split(separator: "\0") {
+        let fields = output.text.split(separator: "\0", omittingEmptySubsequences: false)
+        var index = 0
+        while index + 1 < fields.count {
+            let scope = fields[index], entry = fields[index + 1]
+            index += 2
+            guard scope == "local" || scope == "worktree" else { continue }
             let parts = entry.split(separator: "\n", maxSplits: 1, omittingEmptySubsequences: false)
             let key = String(parts[0])
             let value = parts.count > 1 ? String(parts[1]) : ""
             if isRisky(key: key, value: value) { risky.append("\(key) = \(value)") }
         }
 
-        var hookDirectories = [repository.gitDirectoryURL.appending(path: "hooks", directoryHint: .isDirectory)]
+        var hookDirectories = [repository.commonDirectoryURL.appending(path: "hooks", directoryHint: .isDirectory)]
         if let custom = risky.first(where: { $0.lowercased().hasPrefix("core.hookspath = ") }) {
             let path = String(custom.dropFirst("core.hookspath = ".count))
             let url = path.hasPrefix("/") ? URL(filePath: path) : repository.rootURL.appending(path: path)

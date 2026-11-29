@@ -19,6 +19,13 @@ struct CommitComposer: View {
                 .lineLimit(3...8)
                 .focused($focusedField, equals: .description)
 
+            if let note = model.suggestionNote {
+                Label(note, systemImage: "exclamationmark.triangle")
+                    .font(.caption)
+                    .foregroundStyle(.orange)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+
             HStack {
                 Toggle("Amend last commit", isOn: $model.isAmending)
                     .toggleStyle(.checkbox)
@@ -26,6 +33,7 @@ struct CommitComposer: View {
                     .help("Replace the last commit with these changes and this message")
                 Spacer()
                 SummaryLengthHint(length: model.commitSummary.count)
+                SuggestMessageButton(model: model)
             }
 
             Button(action: { model.commit() }) {
@@ -40,6 +48,40 @@ struct CommitComposer: View {
             CommitHint(model: model)
         }
         .padding(12)
+        .confirmationDialog("Send your staged changes to Anthropic?", isPresented: $model.isConfirmingAIUpload,
+                            titleVisibility: .visible) {
+            Button("Send and Suggest") { model.confirmAIUpload(remember: false) }
+            Button("Always Send for Suggestions") { model.confirmAIUpload(remember: true) }
+        } message: {
+            Text("To write a suggestion, GitDesk sends the staged diff and your recent commit titles to Anthropic's API with your key. Don't use this for code you may not share. You can switch to on-device suggestions in Settings ▸ AI.")
+        }
+    }
+}
+
+/// ✨ Fills the summary and description from the staged changes (only when the user clicks).
+private struct SuggestMessageButton: View {
+    let model: RepositoryModel
+    /// Observed so the button appears / disappears as soon as the setting changes.
+    @AppStorage(AIProvider.defaultsKey) private var providerSetting: String?
+
+    var body: some View {
+        if model.aiProvider != .off {
+            if model.isSuggestingMessage {
+                HStack(spacing: 4) {
+                    ProgressView().controlSize(.small)
+                    Button("Stop", action: model.cancelSuggestion)
+                        .buttonStyle(.borderless)
+                }
+            } else {
+                Button("Suggest Message", systemImage: "sparkles") { model.suggestCommitMessage() }
+                    .labelStyle(.iconOnly)
+                    .buttonStyle(.borderless)
+                    .disabled(!model.canSuggestMessage)
+                    .help(model.aiProvider == .claude
+                          ? "Suggest a message for the staged changes with Claude (sends them to Anthropic)"
+                          : "Suggest a message for the staged changes (on this Mac)")
+            }
+        }
     }
 }
 

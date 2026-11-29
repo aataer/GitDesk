@@ -1,7 +1,7 @@
 import GitCore
 import SwiftUI
 
-/// Open pull / merge requests of origin, with check out and create.
+/// Open pull / merge requests of origin: review (checks, conversation, files), check out and create.
 struct PullRequestsView: View {
     let model: RepositoryModel
     let pullRequests: PullRequestsModel
@@ -67,20 +67,47 @@ private struct PullRequestsContent: View {
             ContentUnavailableView("Nothing Open", systemImage: "checkmark.circle",
                                    description: Text("There are no open \(pullRequests.hosting.provider.requestName.lowercased())."))
         case .loaded(let requests):
-            List(requests) { request in
-                PullRequestRow(request: request, isCurrentBranch: request.headBranch == model.status.branch.headName)
-                    .contextMenu {
-                        Button("Open in Browser") { SystemActions.openWebPage(request.webURL) }
-                        Button("Check Out Branch") { model.checkOut(request) }
-                            .disabled(!model.status.isClean)
-                        Divider()
-                        Button("Copy Link") { SystemActions.copyToPasteboard(request.webURL.absoluteString) }
+            HStack(spacing: 0) {
+                PullRequestList(model: model, pullRequests: pullRequests, requests: requests)
+                    .frame(minWidth: 260, idealWidth: 320, maxWidth: 380)
+                Divider()
+                Group {
+                    if let detail = pullRequests.detail {
+                        PullRequestDetailView(model: model, detail: detail)
+                            .id(detail.request.id)
+                    } else {
+                        ContentUnavailableView(pullRequests.hosting.provider == .gitlab ? "Select a Merge Request" : "Select a Pull Request",
+                                               systemImage: "arrow.triangle.pull",
+                                               description: Text("See its checks and conversation, review its changes, and approve it."))
                     }
-            }
-            .contextMenu(forSelectionType: PullRequest.ID.self) { _ in } primaryAction: { ids in
-                if let id = ids.first, let request = requests.first(where: { $0.id == id }) {
-                    SystemActions.openWebPage(request.webURL)
                 }
+                .frame(minWidth: 360, maxWidth: .infinity, maxHeight: .infinity)
+                .layoutPriority(1)
+            }
+        }
+    }
+}
+
+private struct PullRequestList: View {
+    let model: RepositoryModel
+    @Bindable var pullRequests: PullRequestsModel
+    let requests: [PullRequest]
+
+    var body: some View {
+        List(requests, selection: $pullRequests.selectedRequestID) { request in
+            PullRequestRow(request: request, isCurrentBranch: request.headBranch == model.status.branch.headName)
+        }
+        .contextMenu(forSelectionType: PullRequest.ID.self) { ids in
+            if ids.count == 1, let request = requests.first(where: { ids.contains($0.id) }) {
+                Button("Open in Browser") { SystemActions.openWebPage(request.webURL) }
+                Button("Check Out Branch") { model.checkOut(request) }
+                    .disabled(!model.status.isClean)
+                Divider()
+                Button("Copy Link") { SystemActions.copyToPasteboard(request.webURL.absoluteString) }
+            }
+        } primaryAction: { ids in
+            if let id = ids.first, let request = requests.first(where: { $0.id == id }) {
+                SystemActions.openWebPage(request.webURL)
             }
         }
     }

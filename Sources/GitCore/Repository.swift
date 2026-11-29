@@ -4,13 +4,17 @@ import Foundation
 public struct Repository: Sendable {
     public let rootURL: URL
     public let gitDirectoryURL: URL
+    /// Where refs, config and hooks live. Differs from `gitDirectoryURL` in a linked worktree
+    /// (`.git/worktrees/<name>` vs. the main `.git`).
+    public let commonDirectoryURL: URL
     let git: GitRunner
 
     public var name: String { rootURL.lastPathComponent }
 
-    init(rootURL: URL, gitDirectoryURL: URL, git: GitRunner) {
+    init(rootURL: URL, gitDirectoryURL: URL, commonDirectoryURL: URL? = nil, git: GitRunner) {
         self.rootURL = rootURL
         self.gitDirectoryURL = gitDirectoryURL
+        self.commonDirectoryURL = commonDirectoryURL ?? gitDirectoryURL
         self.git = git
     }
 
@@ -27,15 +31,18 @@ public struct Repository: Sendable {
         let runner = GitRunner(executableURL: executable, workingDirectory: url, observer: observer)
         let output: GitOutput
         do {
-            output = try await runner.run(["rev-parse", "--show-toplevel", "--absolute-git-dir"])
+            output = try await runner.run(["rev-parse", "--path-format=absolute", "--show-toplevel",
+                                           "--absolute-git-dir", "--git-common-dir"])
         } catch is GitError {
             throw RepositoryError.notARepository(url)
         }
         let lines = output.text.split(separator: "\n").map(String.init)
-        guard lines.count >= 2 else { throw RepositoryError.notARepository(url) }
+        guard lines.count >= 3 else { throw RepositoryError.notARepository(url) }
         let root = URL(filePath: lines[0], directoryHint: .isDirectory).standardizedFileURL
         let gitDir = URL(filePath: lines[1], directoryHint: .isDirectory).standardizedFileURL
-        return Repository(rootURL: root, gitDirectoryURL: gitDir, git: runner.withWorkingDirectory(root))
+        let commonDir = URL(filePath: lines[2], directoryHint: .isDirectory).standardizedFileURL
+        return Repository(rootURL: root, gitDirectoryURL: gitDir, commonDirectoryURL: commonDir,
+                          git: runner.withWorkingDirectory(root))
     }
 
     /// `git init` in `url`, then opens it.

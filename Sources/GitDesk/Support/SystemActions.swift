@@ -54,6 +54,18 @@ enum SystemActions {
         panel.prompt = prompt
         return panel.runModal() == .OK ? panel.url : nil
     }
+
+    /// Asks for the name and place of a folder that doesn't exist yet.
+    static func chooseNewFolderLocation(message: String, prompt: String, defaultName: String, directory: URL) -> URL? {
+        let panel = NSSavePanel()
+        panel.message = message
+        panel.prompt = prompt
+        panel.nameFieldStringValue = defaultName
+        panel.directoryURL = directory
+        panel.canCreateDirectories = true
+        panel.showsTagField = false
+        return panel.runModal() == .OK ? panel.url : nil
+    }
 }
 
 extension URL {

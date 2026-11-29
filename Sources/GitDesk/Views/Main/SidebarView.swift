@@ -6,6 +6,9 @@ struct SidebarView: View {
     @State private var showsRemoteBranches = false
     @State private var showsStashes = true
     @State private var showsTags = false
+    @State private var showsSubmodules = true
+    @State private var showsWorktrees = true
+    @Environment(\.openWindow) private var openWindow
 
     var body: some View {
         List(selection: $model.sidebarSelection) {
@@ -24,7 +27,7 @@ struct SidebarView: View {
 
             Section("Branches") {
                 ForEach(model.localBranches) { branch in
-                    BranchRow(branch: branch)
+                    BranchRow(branch: branch, isInOtherWorktree: model.branchesInOtherWorktrees.contains(branch.name))
                         .tag(SidebarItem.branch(branch.refName))
                         .draggable(branch.refName)
                         .dropDestination(for: String.self) { refNames, _ in
@@ -53,9 +56,27 @@ struct SidebarView: View {
                 }
             }
 
+            if model.worktrees.count > 1 {
+                Section("Worktrees", isExpanded: $showsWorktrees) {
+                    ForEach(model.worktrees) { worktree in
+                        WorktreeRow(worktree: worktree, isThisWindow: model.isThisWorktree(worktree))
+                            .tag(SidebarItem.worktree(worktree.path))
+                    }
+                }
+            }
+
+            if !model.submodules.isEmpty {
+                Section("Submodules", isExpanded: $showsSubmodules) {
+                    ForEach(model.submodules) { submodule in
+                        SubmoduleRow(submodule: submodule)
+                            .tag(SidebarItem.submodule(submodule.path))
+                    }
+                }
+            }
+
             Section("Remote Branches", isExpanded: $showsRemoteBranches) {
                 ForEach(model.remoteBranches) { branch in
-                    BranchRow(branch: branch)
+                    BranchRow(branch: branch, isInOtherWorktree: false)
                         .tag(SidebarItem.branch(branch.refName))
                         .draggable(branch.refName)
                 }
@@ -82,10 +103,41 @@ struct SidebarView: View {
                 Button("Copy Tag Name") { SystemActions.copyToPasteboard(tag.name) }
                 Divider()
                 Button("Delete “\(tag.name)”…", role: .destructive) { model.tagPendingDeletion = tag }
+            } else if let submodule = submodule(for: items) {
+                Button("Open in New Window") { openWindow(value: model.submoduleURL(submodule)) }
+                    .disabled(submodule.state == .uninitialized)
+                Button(submodule.state == .uninitialized ? "Download" : "Update") { model.updateSubmodules([submodule]) }
+                    .disabled(model.isBusy || submodule.state == .upToDate)
+                Button("Update All Submodules") { model.updateSubmodules() }
+                    .disabled(model.isBusy)
+                Divider()
+                Button("Show in Finder") { SystemActions.revealInFinder(model.submoduleURL(submodule)) }
+                    .disabled(submodule.state == .uninitialized)
+            } else if let worktree = worktree(for: items) {
+                if !model.isThisWorktree(worktree) {
+                    Button("Open in New Window") { openWindow(value: worktree.url.canonicalDirectoryURL) }
+                        .disabled(worktree.isPrunable || worktree.isBare)
+                }
+                Button("Show in Finder") { SystemActions.revealInFinder(worktree.url) }
+                    .disabled(worktree.isPrunable)
+                Button("Open in Terminal") { SystemActions.openInTerminal(worktree.url) }
+                    .disabled(worktree.isPrunable)
+                Button("Copy Path") { SystemActions.copyToPasteboard(worktree.path) }
+                if !worktree.isMain && !model.isThisWorktree(worktree) {
+                    Divider()
+                    Button("Remove “\(worktree.name)”…", role: .destructive) { model.worktreePendingRemoval = worktree }
+                        .disabled(worktree.isLocked)
+                }
             }
         } primaryAction: { items in
             // Double-click / Return on a branch switches to it.
-            if let branch = branch(for: items) { model.switchTo(branch) }
+            if let branch = branch(for: items) {
+                model.switchTo(branch)
+            } else if let submodule = submodule(for: items), submodule.state != .uninitialized {
+                openWindow(value: model.submoduleURL(submodule))
+            } else if let worktree = worktree(for: items), !model.isThisWorktree(worktree), !worktree.isPrunable {
+                openWindow(value: worktree.url.canonicalDirectoryURL)
+            }
         }
         .confirmationDialog(
             "Delete branch “\(model.branchPendingDeletion?.name ?? "")”?",
@@ -95,6 +147,15 @@ struct SidebarView: View {
             Button("Delete Branch", role: .destructive) { model.confirmDeleteBranch() }
         } message: {
             Text("Only the local branch is deleted. If it has commits that aren't on another branch, GitDesk will ask again.")
+        }
+        .confirmationDialog(
+            "Remove worktree “\(model.worktreePendingRemoval?.name ?? "")”?",
+            isPresented: $model.isConfirmingWorktreeRemoval,
+            titleVisibility: .visible
+        ) {
+            Button("Remove Worktree", role: .destructive, action: model.confirmRemoveWorktree)
+        } message: {
+            Text("Its folder is deleted. The branch and its commits stay. If the folder has uncommitted changes, GitDesk asks again.")
         }
         .safeAreaInset(edge: .bottom) {
             RefreshErrorBanner(message: model.refreshErrorMessage)
@@ -108,6 +169,16 @@ struct SidebarView: View {
         else { return false }
         model.branchPendingCombine = source
         return true
+    }
+
+    private func submodule(for items: Set<SidebarItem>) -> Submodule? {
+        guard items.count == 1, case .submodule(let path) = items.first else { return nil }
+        return model.submodules.first { $0.path == path }
+    }
+
+    private func worktree(for items: Set<SidebarItem>) -> Worktree? {
+        guard items.count == 1, case .worktree(let path) = items.first else { return nil }
+        return model.worktrees.first { $0.path == path }
     }
 
     private func branch(for items: Set<SidebarItem>) -> Branch? {
@@ -136,6 +207,7 @@ private struct StashRow: View {
 
 private struct BranchRow: View {
     let branch: Branch
+    let isInOtherWorktree: Bool
 
     var body: some View {
         HStack(spacing: 6) {
@@ -149,6 +221,12 @@ private struct BranchRow: View {
                     .foregroundStyle(branch.isCurrent ? AnyShapeStyle(.tint) : AnyShapeStyle(.secondary))
             }
             Spacer(minLength: 4)
+            if isInOtherWorktree {
+                Image(systemName: "folder")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .help("Checked out in another worktree")
+            }
             AheadBehindText(ahead: branch.ahead, behind: branch.behind)
         }
         .help(helpText)
@@ -159,7 +237,9 @@ private struct BranchRow: View {
     private var iconName: String { branch.kind == .remote ? "cloud" : "arrow.triangle.branch" }
 
     private var helpText: String {
-        if let upstream = branch.upstream {
+        if isInOtherWorktree {
+            String(localized: "\(branch.name) is checked out in another worktree.")
+        } else if let upstream = branch.upstream {
             String(localized: "\(branch.name) tracks \(upstream). Double-click to switch.")
         } else {
             String(localized: "Double-click to switch to \(branch.name).")
@@ -195,6 +275,15 @@ struct AheadBehindText: View {
 private struct BranchContextMenu: View {
     let model: RepositoryModel
     let branch: Branch
+    @Environment(\.openWindow) private var openWindow
+
+    /// git checks a branch out in at most one worktree.
+    private var canCheckOutInWorktree: Bool {
+        switch branch.kind {
+        case .local: !branch.isCurrent && !model.branchesInOtherWorktrees.contains(branch.name)
+        case .remote: !model.localBranches.contains { $0.name == branch.nameWithoutRemote }
+        }
+    }
 
     var body: some View {
         switch branch.kind {
@@ -218,6 +307,12 @@ private struct BranchContextMenu: View {
         Button("New Branch from “\(branch.name)”…") {
             model.requestNewBranch(from: branch.refName, title: branch.name)
         }
+        Button("Check Out in New Worktree…") {
+            Task {
+                if let folder = await model.addWorktree(for: branch) { openWindow(value: folder) }
+            }
+        }
+        .disabled(!canCheckOutInWorktree)
         Divider()
         Button("Copy Branch Name") { SystemActions.copyToPasteboard(branch.name) }
         if let hosting = model.pullRequests?.hosting {

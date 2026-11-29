@@ -122,11 +122,25 @@ private struct RepositoryDetail: View {
             if let pullRequests = model.pullRequests {
                 PullRequestsView(model: model, pullRequests: pullRequests)
             } else {
-                ContentUnavailableView("No GitHub or GitLab Remote", systemImage: "network.slash",
-                                       description: Text("Pull requests appear when “origin” points to GitHub or GitLab."))
+                ContentUnavailableView("No Supported Remote", systemImage: "network.slash",
+                                       description: Text("Pull requests appear when “origin” points to GitHub, GitLab, Bitbucket or Azure DevOps."))
             }
         case .tag(let name):
             HistoryView(model: model, history: model.history, revision: "refs/tags/\(name)")
+        case .submodule(let path):
+            if let submodule = model.submodules.first(where: { $0.path == path }) {
+                SubmoduleDetailView(model: model, submodule: submodule)
+            } else {
+                ContentUnavailableView("Submodule Not Found", systemImage: "shippingbox",
+                                       description: Text("It may have been removed."))
+            }
+        case .worktree(let path):
+            if let worktree = model.worktrees.first(where: { $0.path == path }) {
+                WorktreeDetailView(model: model, worktree: worktree)
+            } else {
+                ContentUnavailableView("Worktree Not Found", systemImage: "folder",
+                                       description: Text("It may have been removed."))
+            }
         case .stash(let sha):
             if let stash = model.stashes.first(where: { $0.sha == sha }) {
                 StashDetailView(model: model, detail: model.stashDetail, stash: stash)

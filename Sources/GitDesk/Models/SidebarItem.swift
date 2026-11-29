@@ -8,4 +8,8 @@ enum SidebarItem: Hashable {
     case stash(String)
     /// Tag name.
     case tag(String)
+    /// Submodule path, relative to the repository root.
+    case submodule(String)
+    /// Worktree folder path.
+    case worktree(String)
 }

@@ -43,6 +43,16 @@
         }
       }
     },
+    "%@ is checked out in another worktree.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ başka bir worktree'de checkout edilmiş."
+          }
+        }
+      }
+    },
     "%@ tracks %@. Double-click to switch.": {
       "localizations": {
         "en": {
@@ -181,6 +191,46 @@
         }
       }
     },
+    "A submodule is another repository inside this one, pinned to a commit. Open it in its own window to work on it.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Submodule, bu deponun içinde belirli bir commit'e sabitlenmiş başka bir depodur. Üzerinde çalışmak için kendi penceresinde açın."
+          }
+        }
+      }
+    },
+    "AI": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yapay Zekâ"
+          }
+        }
+      }
+    },
+    "API key": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "API anahtarı"
+          }
+        }
+      }
+    },
+    "API token": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "API token'ı"
+          }
+        }
+      }
+    },
     "Abort": {
       "localizations": {
         "tr": {
@@ -301,6 +351,26 @@
         }
       }
     },
+    "Add an Account…": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hesap Ekle…"
+          }
+        }
+      }
+    },
+    "Add your Anthropic API key in Settings ▸ AI.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anthropic API anahtarınızı Ayarlar ▸ Yapay Zekâ bölümünde ekleyin."
+          }
+        }
+      }
+    },
     "Add your name and email in GitDesk ▸ Settings ▸ Identity, then try again.": {
       "localizations": {
         "tr": {
@@ -367,6 +437,16 @@
         }
       }
     },
+    "Always Send for Suggestions": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öneriler İçin Her Zaman Gönder"
+          }
+        }
+      }
+    },
     "Amend": {
       "localizations": {
         "tr": {
@@ -417,6 +497,42 @@
         }
       }
     },
+    "Anthropic API key": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anthropic API anahtarı"
+          }
+        }
+      }
+    },
+    "Anthropic answered %lld: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Anthropic answered %1$lld: %2$@"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anthropic %lld yanıtını verdi: %@"
+          }
+        }
+      }
+    },
+    "Apple's on-device model writes a message from your staged changes. Nothing leaves your Mac. Large changes are summarized from the first files only; GitDesk tells you when that happens.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple'ın cihaz üzerindeki modeli, stage'lenmiş değişikliklerinizden bir mesaj yazar. Hiçbir şey Mac'inizden çıkmaz. Büyük değişikliklerde yalnızca ilk dosyalar kullanılır; böyle olduğunda GitDesk size söyler."
+          }
+        }
+      }
+    },
     "Apply": {
       "localizations": {
         "tr": {
@@ -447,6 +563,46 @@
         }
       }
     },
+    "Approve": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Onayla"
+          }
+        }
+      }
+    },
+    "Approved": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Onayladı"
+          }
+        }
+      }
+    },
+    "At a different commit": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Farklı bir commit'te"
+          }
+        }
+      }
+    },
+    "Atlassian account email": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Atlassian hesabı e-postası"
+          }
+        }
+      }
+    },
     "Author": {
       "localizations": {
         "tr": {
@@ -467,12 +623,48 @@
         }
       }
     },
+    "Azure DevOps organization": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Azure DevOps organizasyonu"
+          }
+        }
+      }
+    },
     "Back to Current Version": {
       "localizations": {
         "tr": {
           "stringUnit": {
             "state": "translated",
             "value": "Güncel Sürüme Dön"
+          }
+        }
+      }
+    },
+    "Bare": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bare"
+          }
+        }
+      }
+    },
+    "Based on %lld of %lld files: the rest didn't fit. Check the message covers everything.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Based on %1$lld of %2$lld files: the rest didn't fit. Check the message covers everything."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld/%lld dosyaya dayanıyor: gerisi sığmadı. Mesajın her şeyi kapsadığını kontrol edin."
           }
         }
       }
@@ -513,6 +705,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "İki tarafta da yeni commit'ler var. Rebase, commit'lerinizi uzaktakilerin üstüne dizer (daha temiz geçmiş); merge ise bir birleştirme commit'i oluşturur."
+          }
+        }
+      }
+    },
+    "Both sides of a merge changed the recorded commit. Pick one in Changes.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Merge'ün iki tarafı da kayıtlı commit'i değiştirdi. Değişiklikler bölümünde birini seçin."
+          }
+        }
+      }
+    },
+    "Branch": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Branch"
           }
         }
       }
@@ -643,6 +855,16 @@
         }
       }
     },
+    "Check Out in New Worktree…": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yeni Worktree'de Checkout Et…"
+          }
+        }
+      }
+    },
     "Check Out “%@” Locally": {
       "localizations": {
         "tr": {
@@ -679,6 +901,86 @@
           "stringUnit": {
             "state": "translated",
             "value": "İnternet bağlantınızı veya VPN'inizi kontrol edip tekrar deneyin."
+          }
+        }
+      }
+    },
+    "Checked out in another worktree": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Başka bir worktree'de checkout edilmiş"
+          }
+        }
+      }
+    },
+    "Checked-Out Commit": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Checkout Edilen Commit"
+          }
+        }
+      }
+    },
+    "Checks": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kontroller"
+          }
+        }
+      }
+    },
+    "Checks (%lld)": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kontroller (%lld)"
+          }
+        }
+      }
+    },
+    "Checks failed": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kontroller başarısız"
+          }
+        }
+      }
+    },
+    "Checks passed": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kontroller geçti"
+          }
+        }
+      }
+    },
+    "Checks running": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kontroller çalışıyor"
+          }
+        }
+      }
+    },
+    "Checks skipped": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kontroller atlandı"
           }
         }
       }
@@ -793,6 +1095,16 @@
         }
       }
     },
+    "Choose where to check out “%@”. GitDesk creates a new folder there.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%@” branch'inin nereye checkout edileceğini seçin. GitDesk orada yeni bir klasör oluşturur."
+          }
+        }
+      }
+    },
     "Choose where to save the repository.": {
       "localizations": {
         "tr": {
@@ -809,6 +1121,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Seç…"
+          }
+        }
+      }
+    },
+    "Claude": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude"
+          }
+        }
+      }
+    },
+    "Claude (Anthropic API)": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude (Anthropic API)"
           }
         }
       }
@@ -919,6 +1251,16 @@
         }
       }
     },
+    "Comment": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yorum Yap"
+          }
+        }
+      }
+    },
     "Commit": {
       "localizations": {
         "tr": {
@@ -971,6 +1313,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Commit mesajı"
+          }
+        }
+      }
+    },
+    "Commit or stash your changes first": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Önce değişikliklerinizi commit'leyin veya stash'leyin"
           }
         }
       }
@@ -1085,6 +1437,16 @@
         }
       }
     },
+    "Conversation": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Konuşma"
+          }
+        }
+      }
+    },
     "Copied": {
       "localizations": {
         "tr": {
@@ -1195,12 +1557,32 @@
         }
       }
     },
+    "Couldn't Load Checks": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kontroller Yüklenemedi"
+          }
+        }
+      }
+    },
     "Couldn't Load Commit": {
       "localizations": {
         "tr": {
           "stringUnit": {
             "state": "translated",
             "value": "Commit Yüklenemedi"
+          }
+        }
+      }
+    },
+    "Couldn't Load Files": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dosyalar Yüklenemedi"
           }
         }
       }
@@ -1231,6 +1613,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Depo Açılamadı"
+          }
+        }
+      }
+    },
+    "Couldn't Send": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gönderilemedi"
           }
         }
       }
@@ -1275,6 +1667,16 @@
         }
       }
     },
+    "Couldn't create the worktree": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Worktree oluşturulamadı"
+          }
+        }
+      }
+    },
     "Couldn't delete the branch": {
       "localizations": {
         "tr": {
@@ -1291,6 +1693,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Değişiklikler atılamadı"
+          }
+        }
+      }
+    },
+    "Couldn't remove the worktree": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Worktree kaldırılamadı"
           }
         }
       }
@@ -1315,6 +1727,16 @@
         }
       }
     },
+    "Couldn't suggest a message": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mesaj önerilemedi"
+          }
+        }
+      }
+    },
     "Couldn't switch branches": {
       "localizations": {
         "tr": {
@@ -1331,6 +1753,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Geri alınamadı"
+          }
+        }
+      }
+    },
+    "Couldn't update submodules": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Submodule'ler güncellenemedi"
           }
         }
       }
@@ -1405,12 +1837,42 @@
         }
       }
     },
+    "Create Worktree": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Worktree Oluştur"
+          }
+        }
+      }
+    },
+    "Create a personal access token with Code (Read & Write) and, for CI status, Build (Read).": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Code (Read & Write) ve CI durumu için Build (Read) izinleriyle bir kişisel erişim token'ı oluşturun."
+          }
+        }
+      }
+    },
     "Create a token…": {
       "localizations": {
         "tr": {
           "stringUnit": {
             "state": "translated",
             "value": "Token oluştur…"
+          }
+        }
+      }
+    },
+    "Create an API token with Bitbucket scopes (read and write for repositories and pull requests). It's used only for the API; pushing keeps using git's own sign-in.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bitbucket kapsamlarıyla (depolar ve pull request'ler için okuma ve yazma) bir API token'ı oluşturun. Yalnızca API için kullanılır; push işlemleri git'in kendi oturumunu kullanmaya devam eder."
           }
         }
       }
@@ -1685,6 +2147,26 @@
         }
       }
     },
+    "Detached at %@": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ üzerinde ayrık"
+          }
+        }
+      }
+    },
+    "Details": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ayrıntılar"
+          }
+        }
+      }
+    },
     "Diff": {
       "localizations": {
         "tr": {
@@ -1791,6 +2273,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@ branch'ine geçmek için çift tıklayın."
+          }
+        }
+      }
+    },
+    "Download": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "İndir"
+          }
+        }
+      }
+    },
+    "Download clones it from its source and checks out the commit this repository records.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "İndir, onu kaynağından klonlar ve bu deponun kaydettiği commit'i checkout eder."
           }
         }
       }
@@ -1925,6 +2427,16 @@
         }
       }
     },
+    "Explain what should change, then request changes": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neyin değişmesi gerektiğini yazın, sonra değişiklik isteyin"
+          }
+        }
+      }
+    },
     "Failed": {
       "localizations": {
         "tr": {
@@ -1941,6 +2453,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Getir"
+          }
+        }
+      }
+    },
+    "Fetch and Show Files": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fetch Et ve Dosyaları Göster"
           }
         }
       }
@@ -1965,6 +2487,16 @@
         }
       }
     },
+    "Files": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dosyalar"
+          }
+        }
+      }
+    },
     "Fix the file by hand, then come back and mark it resolved": {
       "localizations": {
         "tr": {
@@ -1985,6 +2517,26 @@
         }
       }
     },
+    "Folder": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Klasör"
+          }
+        }
+      }
+    },
+    "Folder is missing": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Klasör bulunamıyor"
+          }
+        }
+      }
+    },
     "Folder name": {
       "localizations": {
         "tr": {
@@ -2001,6 +2553,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Kendi sunucunuzdaki GitLab için sunucu adını girin. GitHub Enterprise, remote adresindeki sunucuyu kullanır."
+          }
+        }
+      }
+    },
+    "Forget Missing Worktrees": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kayıp Worktree'leri Unut"
           }
         }
       }
@@ -2037,6 +2599,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Genel"
+          }
+        }
+      }
+    },
+    "Get an API key…": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "API Anahtarı Al…"
           }
         }
       }
@@ -2161,6 +2733,16 @@
         }
       }
     },
+    "GitDesk fetches this pull request's commits from origin and shows what it changes, like the Files tab on the website.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GitDesk bu pull request'in commit'lerini origin'den fetch eder ve web sitesindeki Dosyalar sekmesi gibi neleri değiştirdiğini gösterir."
+          }
+        }
+      }
+    },
     "GitLab server": {
       "localizations": {
         "tr": {
@@ -2247,6 +2829,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Uygulanmış veya silinmiş olabilir."
+          }
+        }
+      }
+    },
+    "It may have been removed.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kaldırılmış olabilir."
+          }
+        }
+      }
+    },
+    "Its folder is deleted. The branch and its commits stay. If the folder has uncommitted changes, GitDesk asks again.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Klasörü silinir. Branch ve commit'leri kalır. Klasörde commit'lenmemiş değişiklikler varsa GitDesk tekrar sorar."
+          }
+        }
+      }
+    },
+    "Joins %@": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ ile birleşir"
           }
         }
       }
@@ -2351,6 +2963,16 @@
         }
       }
     },
+    "Leave a comment": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yorum yazın"
+          }
+        }
+      }
+    },
     "Line %lld: %@": {
       "localizations": {
         "en": {
@@ -2363,6 +2985,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Satır %lld: %@"
+          }
+        }
+      }
+    },
+    "Locked": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kilitli"
           }
         }
       }
@@ -2403,6 +3035,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Merge commit'i — değişiklikler ilk ebeveyne göre gösteriliyor."
+          }
+        }
+      }
+    },
+    "Merge commits can only be kept or get a new message.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Merge commit'leri yalnızca korunabilir veya yeni bir mesaj alabilir."
           }
         }
       }
@@ -2489,6 +3131,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Mesaj"
+          }
+        }
+      }
+    },
+    "Model": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Model"
           }
         }
       }
@@ -2623,6 +3275,26 @@
         }
       }
     },
+    "No CI results were reported for the newest commit.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En yeni commit için CI sonucu bildirilmedi."
+          }
+        }
+      }
+    },
+    "No Checks": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kontrol Yok"
+          }
+        }
+      }
+    },
     "No Commands Yet": {
       "localizations": {
         "tr": {
@@ -2654,6 +3326,7 @@
       }
     },
     "No GitHub or GitLab Remote": {
+      "extractionState": "stale",
       "localizations": {
         "tr": {
           "stringUnit": {
@@ -2683,12 +3356,32 @@
         }
       }
     },
+    "No Supported Remote": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desteklenen Remote Yok"
+          }
+        }
+      }
+    },
     "No Text Changes": {
       "localizations": {
         "tr": {
           "stringUnit": {
             "state": "translated",
             "value": "Metin Değişikliği Yok"
+          }
+        }
+      }
+    },
+    "No comments yet.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Henüz yorum yok."
           }
         }
       }
@@ -2713,12 +3406,52 @@
         }
       }
     },
+    "No suggestions. Nothing about your code leaves your Mac.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öneri yok. Kodunuzla ilgili hiçbir şey Mac'inizden çıkmaz."
+          }
+        }
+      }
+    },
+    "None reported": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bildirilen yok"
+          }
+        }
+      }
+    },
     "Not committed yet": {
       "localizations": {
         "tr": {
           "stringUnit": {
             "state": "translated",
             "value": "Henüz commit'lenmedi"
+          }
+        }
+      }
+    },
+    "Not downloaded": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "İndirilmedi"
+          }
+        }
+      }
+    },
+    "Not set": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ayarlanmadı"
           }
         }
       }
@@ -2783,12 +3516,52 @@
         }
       }
     },
+    "Off": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kapalı"
+          }
+        }
+      }
+    },
     "Oldest commit at the top. Drag to reorder, and choose what happens to each commit.": {
       "localizations": {
         "tr": {
           "stringUnit": {
             "state": "translated",
             "value": "En eski commit en üstte. Sırayı değiştirmek için sürükleyin ve her commit'e ne olacağını seçin."
+          }
+        }
+      }
+    },
+    "Oldest commit at the top. These commits include merges, which are kept: choose what happens to each commit; the order stays.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En eski commit en üstte. Bu commit'ler merge içeriyor ve merge'ler korunur: her commit'e ne olacağını seçin; sıra aynı kalır."
+          }
+        }
+      }
+    },
+    "On-device (Apple Intelligence)": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cihaz üzerinde (Apple Intelligence)"
+          }
+        }
+      }
+    },
+    "On-device suggestions need macOS 26 or later.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cihaz üzerindeki öneriler macOS 26 veya üstünü gerektirir."
           }
         }
       }
@@ -2893,12 +3666,32 @@
         }
       }
     },
+    "Open in New Window": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yeni Pencerede Aç"
+          }
+        }
+      }
+    },
     "Open in Terminal": {
       "localizations": {
         "tr": {
           "stringUnit": {
             "state": "translated",
             "value": "Terminal'de Aç"
+          }
+        }
+      }
+    },
+    "Open in this window": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu pencerede açık"
           }
         }
       }
@@ -2919,6 +3712,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "GitHub veya GitLab'da Aç"
+          }
+        }
+      }
+    },
+    "Open the CI run in the browser": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CI çalıştırmasını tarayıcıda aç"
           }
         }
       }
@@ -2979,6 +3782,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Parola veya token"
+          }
+        }
+      }
+    },
+    "Path": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yol"
           }
         }
       }
@@ -3084,11 +3897,22 @@
       }
     },
     "Pull requests appear when “origin” points to GitHub or GitLab.": {
+      "extractionState": "stale",
       "localizations": {
         "tr": {
           "stringUnit": {
             "state": "translated",
             "value": "“origin” GitHub veya GitLab'ı gösterdiğinde pull request'ler burada görünür."
+          }
+        }
+      }
+    },
+    "Pull requests appear when “origin” points to GitHub, GitLab, Bitbucket or Azure DevOps.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“origin” GitHub, GitLab, Bitbucket veya Azure DevOps'u gösterdiğinde pull request'ler burada görünür."
           }
         }
       }
@@ -3331,6 +4155,16 @@
         }
       }
     },
+    "Recorded Commit": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kayıtlı Commit"
+          }
+        }
+      }
+    },
     "Refresh": {
       "localizations": {
         "tr": {
@@ -3371,6 +4205,26 @@
         }
       }
     },
+    "Remove Anyway": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yine de Kaldır"
+          }
+        }
+      }
+    },
+    "Remove Worktree": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Worktree'yi Kaldır"
+          }
+        }
+      }
+    },
     "Remove from Recents": {
       "localizations": {
         "tr": {
@@ -3391,6 +4245,26 @@
         }
       }
     },
+    "Remove worktree “%@”?": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%@” worktree'si kaldırılsın mı?"
+          }
+        }
+      }
+    },
+    "Remove “%@”…": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%@” Öğesini Kaldır…"
+          }
+        }
+      }
+    },
     "Removed line %lld: %@": {
       "localizations": {
         "en": {
@@ -3403,6 +4277,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Silinen satır %lld: %@"
+          }
+        }
+      }
+    },
+    "Remove…": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kaldır…"
+          }
+        }
+      }
+    },
+    "Removing it now would delete those changes. Commit or stash them in that worktree first.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Şimdi kaldırmak bu değişiklikleri siler. Önce o worktree'de commit'leyin veya stash'leyin."
           }
         }
       }
@@ -3473,6 +4367,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Depo bulunamadı. Özel bir depoysa Ayarlar ▸ Hesaplar'dan bir token ekleyin."
+          }
+        }
+      }
+    },
+    "Request Changes": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Değişiklik İste"
+          }
+        }
+      }
+    },
+    "Requested changes": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Değişiklik istedi"
           }
         }
       }
@@ -3567,6 +4481,26 @@
         }
       }
     },
+    "Review the Changes": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Değişiklikleri İncele"
+          }
+        }
+      }
+    },
+    "Reviewed": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "İnceledi"
+          }
+        }
+      }
+    },
     "Rewrite History": {
       "localizations": {
         "tr": {
@@ -3637,12 +4571,32 @@
         }
       }
     },
+    "Saved in Keychain": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anahtar Zinciri'nde kayıtlı"
+          }
+        }
+      }
+    },
     "Saved. New commits will use this name and email.": {
       "localizations": {
         "tr": {
           "stringUnit": {
             "state": "translated",
             "value": "Kaydedildi. Yeni commit'ler bu ad ve e-postayı kullanacak."
+          }
+        }
+      }
+    },
+    "See its checks and conversation, review its changes, and approve it.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kontrollerini ve konuşmasını görün, değişikliklerini inceleyin ve onaylayın."
           }
         }
       }
@@ -3667,6 +4621,26 @@
         }
       }
     },
+    "Select a Merge Request": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bir Merge Request Seçin"
+          }
+        }
+      }
+    },
+    "Select a Pull Request": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bir Pull Request Seçin"
+          }
+        }
+      }
+    },
     "Select line": {
       "localizations": {
         "tr": {
@@ -3687,12 +4661,42 @@
         }
       }
     },
+    "Send and Suggest": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gönder ve Öner"
+          }
+        }
+      }
+    },
+    "Send without asking each time": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Her seferinde sormadan gönder"
+          }
+        }
+      }
+    },
     "Send your commits to the remote (⇧⌘↑)": {
       "localizations": {
         "tr": {
           "stringUnit": {
             "state": "translated",
             "value": "Commit'lerinizi uzak depoya gönder (⇧⌘↑)"
+          }
+        }
+      }
+    },
+    "Send your staged changes to Anthropic?": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stage'lenmiş değişiklikleriniz Anthropic'e gönderilsin mi?"
           }
         }
       }
@@ -3797,6 +4801,16 @@
         }
       }
     },
+    "Show in Finder": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Finder'da Göster"
+          }
+        }
+      }
+    },
     "Show only this branch's commits, or every branch with how they connect": {
       "localizations": {
         "tr": {
@@ -3843,6 +4857,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Giriş Yap"
+          }
+        }
+      }
+    },
+    "Sign in to comment and review.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yorum yapmak ve incelemek için oturum açın."
           }
         }
       }
@@ -3913,6 +4937,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bir şeyler ters gitti"
+          }
+        }
+      }
+    },
+    "Source": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kaynak"
           }
         }
       }
@@ -3993,6 +5027,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Seçilenleri Hazırla veya Çıkar"
+          }
+        }
+      }
+    },
+    "Stage some changes first.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Önce bazı değişiklikleri stage'leyin."
           }
         }
       }
@@ -4107,12 +5151,32 @@
         }
       }
     },
+    "State": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Durum"
+          }
+        }
+      }
+    },
     "Status": {
       "localizations": {
         "tr": {
           "stringUnit": {
             "state": "translated",
             "value": "Durum"
+          }
+        }
+      }
+    },
+    "Stop": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Durdur"
           }
         }
       }
@@ -4127,12 +5191,72 @@
         }
       }
     },
+    "Submodule Not Found": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Submodule Bulunamadı"
+          }
+        }
+      }
+    },
+    "Submodules": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Submodule'ler"
+          }
+        }
+      }
+    },
     "Succeeded": {
       "localizations": {
         "tr": {
           "stringUnit": {
             "state": "translated",
             "value": "Başarılı"
+          }
+        }
+      }
+    },
+    "Suggest Message": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mesaj Öner"
+          }
+        }
+      }
+    },
+    "Suggest a message for the staged changes (on this Mac)": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stage'lenmiş değişiklikler için mesaj öner (bu Mac'te)"
+          }
+        }
+      }
+    },
+    "Suggest a message for the staged changes with Claude (sends them to Anthropic)": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stage'lenmiş değişiklikler için Claude ile mesaj öner (Anthropic'e gönderir)"
+          }
+        }
+      }
+    },
+    "Suggestions": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öneriler"
           }
         }
       }
@@ -4173,6 +5297,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Yeni branch'e geç"
+          }
+        }
+      }
+    },
+    "Switch to this pull request's branch": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu pull request'in branch'ine geç"
           }
         }
       }
@@ -4247,6 +5381,46 @@
         }
       }
     },
+    "The model declined to write a message for these changes.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Model bu değişiklikler için mesaj yazmayı reddetti."
+          }
+        }
+      }
+    },
+    "The model didn't return a message. Try again.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Model bir mesaj döndürmedi. Tekrar deneyin."
+          }
+        }
+      }
+    },
+    "The on-device model is still downloading. Try again later.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cihaz üzerindeki model hâlâ indiriliyor. Daha sonra tekrar deneyin."
+          }
+        }
+      }
+    },
+    "The on-device model isn't available.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cihaz üzerindeki model kullanılamıyor."
+          }
+        }
+      }
+    },
     "The remote didn't accept your SSH key. Check that your key is added to ssh-agent and to your account on the server.": {
       "localizations": {
         "tr": {
@@ -4293,6 +5467,16 @@
         }
       }
     },
+    "The worktree has uncommitted changes": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Worktree'de commit'lenmemiş değişiklikler var"
+          }
+        }
+      }
+    },
     "Theirs": {
       "localizations": {
         "tr": {
@@ -4334,6 +5518,7 @@
       }
     },
     "These commits include a merge. Editing history across merges isn't supported yet.": {
+      "extractionState": "stale",
       "localizations": {
         "tr": {
           "stringUnit": {
@@ -4349,6 +5534,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bu satırlar son hazırlanan veya commit'lenen hâline döner. Bu işlem geri alınamaz."
+          }
+        }
+      }
+    },
+    "This Mac doesn't support Apple Intelligence.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu Mac Apple Intelligence'ı desteklemiyor."
           }
         }
       }
@@ -4433,6 +5628,26 @@
         }
       }
     },
+    "This isn't available for this provider.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu sağlayıcıda bu özellik yok."
+          }
+        }
+      }
+    },
+    "This pull request comes from a fork, which can't be fetched from this repository. Open it in the browser instead.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu pull request, bu depodan fetch edilemeyen bir fork'tan geliyor. Bunun yerine tarayıcıda açın."
+          }
+        }
+      }
+    },
     "This repository has no remotes. Add one in Terminal with git remote add origin <url>.": {
       "localizations": {
         "tr": {
@@ -4459,6 +5674,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Başlık"
+          }
+        }
+      }
+    },
+    "To write a suggestion, GitDesk sends the staged diff and your recent commit titles to Anthropic's API with your key. Don't use this for code you may not share. You can switch to on-device suggestions in Settings ▸ AI.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öneri yazmak için GitDesk stage'lenmiş diff'i ve son commit başlıklarınızı anahtarınızla Anthropic API'sine gönderir. Paylaşmanıza izin olmayan kodlar için kullanmayın. Ayarlar ▸ Yapay Zekâ bölümünden cihaz üzerindeki önerilere geçebilirsiniz."
+          }
+        }
+      }
+    },
+    "Token saved": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Token kaydedildi"
           }
         }
       }
@@ -4509,6 +5744,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tekrar Dene"
+          }
+        }
+      }
+    },
+    "Turn on Apple Intelligence in System Settings to use on-device suggestions.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cihaz üzerindeki önerileri kullanmak için Sistem Ayarları'nda Apple Intelligence'ı açın."
+          }
+        }
+      }
+    },
+    "Turn on suggestions in Settings ▸ AI.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Önerileri Ayarlar ▸ Yapay Zekâ bölümünden açın."
           }
         }
       }
@@ -4613,12 +5868,62 @@
         }
       }
     },
+    "Up to date": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Güncel"
+          }
+        }
+      }
+    },
+    "Update": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Güncelle"
+          }
+        }
+      }
+    },
+    "Update All Submodules": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tüm Submodule'leri Güncelle"
+          }
+        }
+      }
+    },
+    "Update checks out the commit this repository records. Commit here instead to record the new commit.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Güncelle, bu deponun kaydettiği commit'i checkout eder. Yeni commit'i kaydetmek için bunun yerine burada commit'leyin."
+          }
+        }
+      }
+    },
     "Updates": {
       "localizations": {
         "tr": {
           "stringUnit": {
             "state": "translated",
             "value": "Güncellemeler"
+          }
+        }
+      }
+    },
+    "Updating Submodules…": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Submodule'ler Güncelleniyor…"
           }
         }
       }
@@ -4639,6 +5944,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tüm Dosya İçin"
+          }
+        }
+      }
+    },
+    "Used to check the token. Repositories use the organization from their remote.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Token'ı kontrol etmek için kullanılır. Depolar kendi remote'larındaki organizasyonu kullanır."
           }
         }
       }
@@ -4703,6 +6018,16 @@
         }
       }
     },
+    "When you click ✨ in the commit area, GitDesk sends the staged diff and your recent commit titles to Anthropic (api.anthropic.com) with your API key. Nothing is sent otherwise. Your key stays in the macOS Keychain on this Mac. Anthropic's commercial terms apply to API usage.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Commit alanında ✨ düğmesine tıkladığınızda GitDesk, stage'lenmiş diff'i ve son commit başlıklarınızı API anahtarınızla Anthropic'e (api.anthropic.com) gönderir. Bunun dışında hiçbir şey gönderilmez. Anahtarınız bu Mac'teki macOS Anahtar Zinciri'nde kalır. API kullanımı için Anthropic'in ticari koşulları geçerlidir."
+          }
+        }
+      }
+    },
     "Where should new clones go?": {
       "localizations": {
         "tr": {
@@ -4733,6 +6058,16 @@
         }
       }
     },
+    "With merges in the history, a commit can only be squashed or fixed up into its parent, and only if no other branch starts there.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geçmişte merge varken bir commit yalnızca kendi üst commit'ine squash veya fixup edilebilir, o da başka bir branch oradan başlamıyorsa."
+          }
+        }
+      }
+    },
     "Work in progress": {
       "localizations": {
         "tr": {
@@ -4753,12 +6088,52 @@
         }
       }
     },
+    "Worktree Not Found": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Worktree Bulunamadı"
+          }
+        }
+      }
+    },
+    "Worktrees": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Worktree'ler"
+          }
+        }
+      }
+    },
+    "Worktrees let you check out several branches at once, each in its own folder, sharing one repository.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Worktree'ler, tek bir depoyu paylaşarak birden fazla branch'i aynı anda, her birini kendi klasöründe checkout etmenizi sağlar."
+          }
+        }
+      }
+    },
     "Write a short summary of what you changed.": {
       "localizations": {
         "tr": {
           "stringUnit": {
             "state": "translated",
             "value": "Neyi değiştirdiğinizi kısaca özetleyin."
+          }
+        }
+      }
+    },
+    "Yes": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Evet"
           }
         }
       }
@@ -4873,6 +6248,16 @@
         }
       }
     },
+    "^[%lld failed](inflect: true)": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld başarısız"
+          }
+        }
+      }
+    },
     "^[%lld file](inflect: true) selected": {
       "localizations": {
         "tr": {
@@ -4889,6 +6274,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "%lld dosyada çakışma var. Değişiklikler'de çözün, sonra devam edin."
+          }
+        }
+      }
+    },
+    "^[%lld passed](inflect: true)": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld geçti"
+          }
+        }
+      }
+    },
+    "^[%lld running](inflect: true)": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld çalışıyor"
           }
         }
       }

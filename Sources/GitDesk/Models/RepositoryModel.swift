@@ -19,7 +19,10 @@ final class RepositoryModel {
     private(set) var remotes: [String] = []
     private(set) var stashes: [Stash] = []
     private(set) var tags: [Tag] = []
-    /// Set when origin is on GitHub or GitLab.
+    private(set) var submodules: [Submodule] = []
+    /// All worktrees of the repository, the main one first (just one unless the user added some).
+    private(set) var worktrees: [Worktree] = []
+    /// Set when origin is on GitHub, GitLab, Bitbucket or Azure DevOps.
     var pullRequests: PullRequestsModel?
     /// Bumped whenever `status` actually changes; diff panes reload on it.
     private(set) var statusGeneration = 0
@@ -50,6 +53,7 @@ final class RepositoryModel {
     var rebasePlan: InteractiveRebasePlan?
     var isPresentingNewPullRequest = false
     var tagPendingDeletion: Tag?
+    var worktreePendingRemoval: Worktree?
     /// The last undoable action, shown in a toast with an Undo button.
     var undoToast: UndoEntry?
     /// The window's undo manager, so ⌘Z (Edit ▸ Undo) works for git actions.
@@ -64,6 +68,13 @@ final class RepositoryModel {
     private(set) var selectedDiffLineIDs: Set<Int> = []
     var commitSummary = ""
     var commitDescription = ""
+    /// An AI suggestion for the commit message is being written.
+    var isSuggestingMessage = false
+    /// Shown under the message after a suggestion (e.g. "based on 3 of 12 files").
+    var suggestionNote: String?
+    /// Asked once before staged changes are first sent to Anthropic.
+    var isConfirmingAIUpload = false
+    @ObservationIgnored var suggestionTask: Task<Void, Never>?
     var isAmending = false {
         didSet { if isAmending, !oldValue { prefillAmendMessage() } }
     }
@@ -166,6 +177,11 @@ final class RepositoryModel {
         set { if !newValue { tagPendingDeletion = nil } }
     }
 
+    var isConfirmingWorktreeRemoval: Bool {
+        get { worktreePendingRemoval != nil }
+        set { if !newValue { worktreePendingRemoval = nil } }
+    }
+
     var isConfirmingHunkDiscard: Bool {
         get { hunkPendingDiscard != nil }
         set { if !newValue { hunkPendingDiscard = nil } }
@@ -176,7 +192,8 @@ final class RepositoryModel {
     /// Watches the file system for the lifetime of the calling task (the window's `.task`).
     func watchFileSystem() async {
         let changes = RepositoryWatcher.changes(
-            rootURL: repository.rootURL, gitDirectoryURL: repository.gitDirectoryURL)
+            rootURL: repository.rootURL, gitDirectoryURL: repository.gitDirectoryURL,
+            commonDirectoryURL: repository.commonDirectoryURL)
         for await change in changes {
             noteChange(change)
         }
@@ -209,7 +226,13 @@ final class RepositoryModel {
                 async let remoteNames = repository.remotes()
                 async let stashList = repository.stashes()
                 async let tagList = repository.tags()
+                // Secondary lists: a problem with them must not hide the main state.
+                async let submoduleList = try? repository.submodules()
+                async let worktreeList = try? repository.worktrees()
                 let (allBranches, remotes, stashes, tags) = try await (branches, remoteNames, stashList, tagList)
+                let (submodules, worktrees) = await (submoduleList ?? [], worktreeList ?? [])
+                if submodules != self.submodules { self.submodules = submodules }
+                if worktrees != self.worktrees { self.worktrees = worktrees }
                 let local = allBranches.filter { $0.kind == .local }
                 let remote = allBranches.filter { $0.kind == .remote }
                 if local != localBranches { localBranches = local }
@@ -617,6 +640,8 @@ final class RepositoryModel {
             }) {
                 try await self.repository.deleteBranch(named: name, force: true)
             }
+        case .forceRemoveWorktree(let worktree):
+            removeWorktree(worktree, force: true)
         }
     }
 
@@ -642,7 +667,7 @@ final class RepositoryModel {
     /// Remote operations can take a while: they show progress and can be cancelled.
     typealias ProgressReporter = @Sendable (GitProgress) -> Void
 
-    private func runRemote(_ title: String, context: OperationContext, undo: UndoBuilder? = nil,
+    func runRemote(_ title: String, context: OperationContext, undo: UndoBuilder? = nil,
                            _ operation: @escaping (_ progress: @escaping ProgressReporter) async throws -> Void) {
         guard !isBusy else { return }
         activeOperation = title

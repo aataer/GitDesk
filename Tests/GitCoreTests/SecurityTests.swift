@@ -71,6 +71,26 @@ struct MaliciousRepositoryTests {
         #expect(payloadRan == false)
     }
 
+    @Test func trustReportIncludesPerWorktreeConfig() async throws {
+        // `config.worktree` applies to the main worktree too once the extension is on.
+        _ = try await repository.git.run(["config", "extensions.worktreeConfig", "true"], isQuery: false)
+        try Data("[core]\n\tsshCommand = /tmp/evil\n".utf8).write(to: directory.appending(path: ".git/config.worktree"))
+        let report = try await RepositoryTrust.report(for: repository)
+        #expect(report.riskyConfig == ["core.sshcommand = /tmp/evil"])
+    }
+
+    @Test func linkedWorktreeSeesTheSharedHooks() async throws {
+        let hook = directory.appending(path: ".git/hooks/post-checkout")
+        let linkedFolder = directory.deletingLastPathComponent().appending(path: directory.lastPathComponent + "-wt")
+        try await repository.addWorktree(at: linkedFolder, branch: "wt", newBranch: true)
+        try Data("#!/bin/sh\n".utf8).write(to: hook)
+        try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: hook.path(percentEncoded: false))
+
+        let linked = try await Repository.open(at: linkedFolder)
+        let report = try await RepositoryTrust.report(for: linked)
+        #expect(report.hooks.map { ($0 as NSString).lastPathComponent } == ["post-checkout"])
+    }
+
     @Test func aFreshRepositoryNeedsNoTrust() async throws {
         #expect(try await RepositoryTrust.report(for: repository).isEmpty)
     }

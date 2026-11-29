@@ -19,6 +19,9 @@ struct SettingsView: View {
             Tab("Diff", systemImage: "rectangle.split.2x1") {
                 DiffSettings()
             }
+            Tab("AI", systemImage: "sparkles") {
+                AISettings()
+            }
         }
         .frame(width: 520)
         .task { await model.load() }

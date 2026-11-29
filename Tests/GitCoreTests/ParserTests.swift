@@ -205,6 +205,19 @@ struct ChangeClassifierTests {
     func classifiesPaths(path: String, expected: RepositoryChange) {
         #expect(classifier.classify(path) == expected)
     }
+
+    @Test(arguments: [
+        ("/repo/.git/worktrees/wt/HEAD", [.refs, .workingTree]),
+        ("/repo/.git/worktrees/wt/index", .workingTree),
+        ("/repo/.git/refs/heads/feature", .refs),
+        ("/repo/.git/HEAD", []),                    // the main worktree's HEAD
+        ("/repo/.git/worktrees/other/index", []),
+        ("/repo-wt/file.txt", .workingTree),
+    ] as [(String, RepositoryChange)])
+    func classifiesLinkedWorktreePaths(path: String, expected: RepositoryChange) {
+        let linked = ChangeClassifier(gitDirectory: "/repo/.git/worktrees/wt", commonDirectory: "/repo/.git")
+        #expect(linked.classify(path) == expected)
+    }
 }
 
 struct GitFailureTests {

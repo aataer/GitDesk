@@ -5,7 +5,8 @@ import GitCore
 enum OperationContext {
     case fetch, pull, push, commit, stage, discard, createBranch, other
     case merge, rebase, cherryPick, revert, continueOperation, abortOperation, resolveConflict
-    case stash, tag, undo
+    case stash, tag, undo, submodules, worktree
+    case removeWorktree(Worktree)
     case switchBranch(Branch)
     case deleteBranch(String)
 }
@@ -16,6 +17,7 @@ enum Recovery: Identifiable, Hashable {
     case pullWithMerge
     case stashAndSwitch(Branch)
     case forceDeleteBranch(String)
+    case forceRemoveWorktree(Worktree)
 
     var id: Self { self }
 
@@ -25,12 +27,15 @@ enum Recovery: Identifiable, Hashable {
         case .pullWithMerge: String(localized: "Pull with Merge")
         case .stashAndSwitch: String(localized: "Stash Changes and Switch")
         case .forceDeleteBranch: String(localized: "Delete Anyway")
+        case .forceRemoveWorktree: String(localized: "Remove Anyway")
         }
     }
 
     var isDestructive: Bool {
-        if case .forceDeleteBranch = self { return true }
-        return false
+        switch self {
+        case .forceDeleteBranch, .forceRemoveWorktree: true
+        default: false
+        }
     }
 }
 
@@ -119,6 +124,12 @@ struct UserFacingError: Identifiable {
             self.init(title: String(localized: "Another Git process is running"),
                       message: String(localized: "Wait for it to finish and try again. If nothing is running, delete .git/index.lock."),
                       details: details)
+        case .worktreeHasChanges:
+            var recoveries: [Recovery] = []
+            if case .removeWorktree(let worktree) = context { recoveries.append(.forceRemoveWorktree(worktree)) }
+            self.init(title: String(localized: "The worktree has uncommitted changes"),
+                      message: String(localized: "Removing it now would delete those changes. Commit or stash them in that worktree first."),
+                      details: details, recoveries: recoveries)
         case .unknown:
             self.init(title: Self.genericTitle(for: context), message: details)
         }
@@ -145,6 +156,9 @@ struct UserFacingError: Identifiable {
         case .stash: String(localized: "Stash failed")
         case .tag: String(localized: "Couldn't update the tag")
         case .undo: String(localized: "Couldn't undo")
+        case .submodules: String(localized: "Couldn't update submodules")
+        case .worktree: String(localized: "Couldn't create the worktree")
+        case .removeWorktree: String(localized: "Couldn't remove the worktree")
         case .other: String(localized: "Something went wrong")
         }
     }

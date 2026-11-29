@@ -12,10 +12,6 @@ extension RepositoryModel {
                     return
                 }
                 let commits = try await repository.commitsForRebase(from: commit)
-                if commits.contains(where: \.isMerge) {
-                    presentedError = UserFacingError(InteractiveRebaseError.containsMerges, context: .rebase)
-                    return
-                }
                 let unpushed = await repository.unpushedCommitSHAs()
                 rebasePlan = InteractiveRebasePlan(steps: commits.map { RebaseStep(commit: $0) },
                                                    unpushedSHAs: hasUpstream ? unpushed : nil,

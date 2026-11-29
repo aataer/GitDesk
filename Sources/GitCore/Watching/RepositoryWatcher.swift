@@ -17,18 +17,23 @@ public enum RepositoryWatcher {
     public static func changes(
         rootURL: URL,
         gitDirectoryURL: URL,
+        commonDirectoryURL: URL? = nil,
         latency: Duration = .milliseconds(200)
     ) -> AsyncStream<RepositoryChange> {
         let (stream, continuation) = AsyncStream.makeStream(
             of: RepositoryChange.self, bufferingPolicy: .bufferingNewest(8))
 
-        let classifier = ChangeClassifier(
-            gitDirectory: gitDirectoryURL.resolvingSymlinksInPath().path(percentEncoded: false))
+        let gitPath = gitDirectoryURL.resolvingSymlinksInPath().path(percentEncoded: false)
+        let commonPath = (commonDirectoryURL ?? gitDirectoryURL).resolvingSymlinksInPath().path(percentEncoded: false)
+        let classifier = ChangeClassifier(gitDirectory: gitPath, commonDirectory: commonPath)
         let box = EventStreamBox(classifier: classifier, continuation: continuation)
 
         var paths = [rootURL.resolvingSymlinksInPath().path(percentEncoded: false)]
-        let gitPath = gitDirectoryURL.resolvingSymlinksInPath().path(percentEncoded: false)
-        if !gitPath.hasPrefix(paths[0]) { paths.append(gitPath) } // linked worktrees / submodules
+        // Linked worktrees and submodules keep their git directory elsewhere; a linked worktree's
+        // branches live in the main repository's (common) directory.
+        for path in [gitPath, commonPath] where !paths.contains(where: { path.hasPrefix($0) }) {
+            paths.append(path)
+        }
 
         guard box.start(paths: paths, latency: latency) else {
             continuation.finish()
@@ -42,12 +47,19 @@ public enum RepositoryWatcher {
 /// Decides which `RepositoryChange` a changed path means.
 struct ChangeClassifier: Sendable {
     let gitDirectory: String
+    var commonDirectory: String?
 
     func classify(_ path: String) -> RepositoryChange {
-        let gitPrefix = gitDirectory.hasSuffix("/") ? gitDirectory : gitDirectory + "/"
-        guard path.hasPrefix(gitPrefix) || path == gitDirectory else { return .workingTree }
+        if let commonDirectory, commonDirectory != gitDirectory, !isInside(path, gitDirectory),
+           isInside(path, commonDirectory) {
+            // Another worktree's files (its own index, HEAD…) don't concern this one; shared refs do.
+            let relative = String(path.dropFirst(prefix(commonDirectory).count))
+            if relative.hasPrefix("refs/") || relative == "packed-refs" { return [.refs] }
+            return []
+        }
+        guard isInside(path, gitDirectory) else { return .workingTree }
 
-        let relative = String(path.dropFirst(gitPrefix.count))
+        let relative = String(path.dropFirst(prefix(gitDirectory).count))
         if relative.hasPrefix("objects/") || relative.hasPrefix("logs/") || relative.hasSuffix(".lock") {
             return []
         }
@@ -59,6 +71,11 @@ struct ChangeClassifier: Sendable {
             return [.refs, .workingTree]
         }
         return []
+    }
+
+    private func prefix(_ directory: String) -> String { directory.hasSuffix("/") ? directory : directory + "/" }
+    private func isInside(_ path: String, _ directory: String) -> Bool {
+        path.hasPrefix(prefix(directory)) || path == directory
     }
 }
 

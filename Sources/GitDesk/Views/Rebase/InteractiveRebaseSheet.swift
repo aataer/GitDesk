@@ -11,13 +11,11 @@ struct InteractiveRebaseSheet: View {
     @State private var steps: [RebaseStep] = []
     @State private var selection: RebaseStep.ID?
 
-    private var kept: [RebaseStep] { steps.filter { $0.action != .drop } }
+    /// With merges, git keeps the shape of the history: no reordering, fewer choices per commit.
+    private var preservesMerges: Bool { RebasePlanRules.hasMerges(plan.steps) }
 
     private var problem: String? {
-        if kept.isEmpty { return InteractiveRebaseError.nothingLeft.localizedDescription }
-        if kept.first?.action.combinesWithPrevious == true {
-            return InteractiveRebaseError.firstStepCombines.localizedDescription
-        }
+        do { try RebasePlanRules.validate(steps) } catch { return error.localizedDescription }
         if steps.contains(where: { $0.action == .reword && $0.message.trimmingCharacters(in: .whitespaces).isEmpty }) {
             return String(localized: "A reworded commit needs a message.")
         }
@@ -39,22 +37,30 @@ struct InteractiveRebaseSheet: View {
         VStack(alignment: .leading, spacing: 12) {
             VStack(alignment: .leading, spacing: 4) {
                 Text("Edit History of “\(plan.branchName)”").font(.title2.bold())
-                Text("Oldest commit at the top. Drag to reorder, and choose what happens to each commit.")
+                Text(preservesMerges
+                     ? "Oldest commit at the top. These commits include merges, which are kept: choose what happens to each commit; the order stays."
+                     : "Oldest commit at the top. Drag to reorder, and choose what happens to each commit.")
                     .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
             }
 
             List(selection: $selection) {
                 ForEach($steps) { $step in
-                    RebaseStepRow(step: $step, isPushed: plan.isPushed(step))
+                    RebaseStepRow(step: $step, isPushed: plan.isPushed(step),
+                                  actions: RebasePlanRules.allowedActions(for: step, in: steps),
+                                  combineTarget: preservesMerges ? RebasePlanRules.combineTarget(of: step, in: steps) : nil,
+                                  isReorderable: !preservesMerges)
                         .tag(step.id)
                         .contextMenu {
-                            Button("Move Up") { move(step.id, by: -1) }
-                                .disabled(steps.first?.id == step.id)
-                            Button("Move Down") { move(step.id, by: 1) }
-                                .disabled(steps.last?.id == step.id)
+                            if !preservesMerges {
+                                Button("Move Up") { move(step.id, by: -1) }
+                                    .disabled(steps.first?.id == step.id)
+                                Button("Move Down") { move(step.id, by: 1) }
+                                    .disabled(steps.last?.id == step.id)
+                            }
                         }
                 }
-                .onMove { steps.move(fromOffsets: $0, toOffset: $1) }
+                .onMove(perform: preservesMerges ? nil : { steps.move(fromOffsets: $0, toOffset: $1) })
             }
             .listStyle(.bordered(alternatesRowBackgrounds: true))
             .frame(minHeight: 240)
@@ -92,14 +98,19 @@ struct InteractiveRebaseSheet: View {
 private struct RebaseStepRow: View {
     @Binding var step: RebaseStep
     let isPushed: Bool
+    let actions: [RebaseAction]
+    /// With merges, the commit a squash/fixup joins (its parent, not necessarily the row above).
+    let combineTarget: RebaseStep?
+    let isReorderable: Bool
 
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 10) {
-            Image(systemName: "line.3.horizontal")
+            Image(systemName: step.commit.isMerge ? "arrow.triangle.merge" : "line.3.horizontal")
                 .foregroundStyle(.tertiary)
+                .opacity(isReorderable || step.commit.isMerge ? 1 : 0)
                 .accessibilityHidden(true)
             Picker("Action", selection: $step.action) {
-                ForEach(RebaseAction.allCases, id: \.self) { action in
+                ForEach(actions.contains(step.action) ? actions : actions + [step.action], id: \.self) { action in
                     Text(action.title).tag(action)
                 }
             }
@@ -122,7 +133,11 @@ private struct RebaseStepRow: View {
                     Text(verbatim: step.commit.shortSHA).font(.caption.monospaced())
                     Text(step.commit.authorName)
                     if step.action.combinesWithPrevious {
-                        Label("Joins the commit above", systemImage: "arrow.turn.left.up")
+                        if let combineTarget {
+                            Label("Joins \(combineTarget.commit.shortSHA)", systemImage: "arrow.turn.left.up")
+                        } else {
+                            Label("Joins the commit above", systemImage: "arrow.turn.left.up")
+                        }
                     }
                 }
                 .font(.caption)

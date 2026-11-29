@@ -42,6 +42,9 @@ for a range). Discard files, hunks or lines; discarded new files go to the Trash
 a line, line numbers, CRLF-safe, binary/empty detection.
 
 **Commit** — summary + description, amend, plain-language hints when Commit is disabled.
+**✨ Suggested messages**: a click writes a message from the staged changes, with Apple's on-device
+model (macOS 26 with Apple Intelligence; nothing leaves the Mac) or, if you choose, Claude with your own
+Anthropic API key (Settings ▸ AI). Off unless one of them is available and chosen; never runs on its own.
 
 **History** — commit **graph** (lanes for every branch, or just the current one), branch/tag badges,
 infinite scrolling, commit details and per-file diffs. Browse any branch or tag from the sidebar.
@@ -57,18 +60,26 @@ words (including what "ours" means during a rebase), or keep one side for the wh
 **Stashes** — list, inspect files and diffs, apply, apply-and-delete, delete.
 
 **Edit History (interactive rebase)** — right-click a commit ▸ *Edit History from Here…*: drag to
-reorder, and keep, reword, squash, fix up or drop each commit. Warns when commits are already pushed;
-undoable with ⌘Z.
+reorder, and keep, reword, squash, fix up or drop each commit. Works **across merges** too
+(`--rebase-merges`): merges are kept, and squash/fixup only joins a commit with its own parent. Warns
+when commits are already pushed; undoable with ⌘Z.
+
+**Worktrees and submodules** — the sidebar lists both. *Check Out in New Worktree…* on any branch puts
+it in its own folder and opens it in a new window; remove or prune worktrees. Submodules show whether
+they are downloaded and at the recorded commit; download / update them, or open one in its own window.
 
 **Blame and file history** — right-click a file ▸ *Blame and History*: who changed each line (with an
 age bar and uncommitted lines marked), "show the file before this change", and every commit that
 touched the file, following renames.
 
-**GitHub & GitLab** — when origin is on GitHub (incl. Enterprise) or GitLab (incl. self-hosted): open
-pull / merge requests, check one out (forks too, without overwriting local work), create one for the
-current branch (or open the provider's page), and "Open on GitHub/GitLab" for commits and branches.
-Tokens live where git keeps its HTTPS credentials (osxkeychain → Keychain): add one in Settings ▸
-Accounts, or GitDesk uses the one git already has. Public repositories work without a token.
+**GitHub, GitLab, Bitbucket & Azure DevOps** — when origin is on GitHub (incl. Enterprise), GitLab
+(incl. self-hosted), Bitbucket Cloud or Azure DevOps: list open pull / merge requests and **review them
+in the app** — CI checks, the conversation (comments, line comments, approvals), the changed files with
+diffs (fetched from origin), and **comment, approve or request changes**. Check one out (GitHub/GitLab
+forks too, without overwriting local work), create one for the current branch, and "Open on …" for
+commits and branches. **CI status** also shows in each commit's details in History. Tokens live where
+git keeps its HTTPS credentials (osxkeychain → Keychain): add one in Settings ▸ Accounts, or GitDesk
+uses the one git already has. Public repositories work without a token.
 
 **Undo (⌘Z)** — commit, amend, merge, rebase, cherry-pick, revert, pull, branch/tag/stash deletion and
 more can be undone from the Edit menu or the toast that appears after the action. Undo refuses if the
@@ -85,7 +96,7 @@ macOS Keychain remembers it through git's osxkeychain helper.
 **Auto-updates** — Sparkle, enabled once a feed and signing key are configured (see Releasing).
 
 **Also** — Git Console (every command the app runs), Settings (git executable, clone folder, your git
-name/email, accounts, updates, diff layout), English and **Turkish**, live refresh via FSEvents, menu commands and
+name/email, accounts, updates, diff layout, AI), English and **Turkish**, live refresh via FSEvents, menu commands and
 keyboard shortcuts for everything.
 
 ## Architecture
@@ -97,16 +108,19 @@ Sources/GitCore            Library, no UI. Runs the git CLI (like Git Extensions
   Parsers/                 status --porcelain=2, log, for-each-ref, diff (+ word diff, split rows),
                            name-status, conflict markers, stash list, tags, progress
   Graph/                   CommitGraphLayout — incremental lane layout for the history graph
-  Hosting/                 GitHub/GitLab: remote URL parsing, REST client, tokens via git credentials
+  Hosting/                 GitHub/GitLab/Bitbucket/Azure DevOps: remote URL parsing, REST client
+                           (pull requests, CI status, reviews), tokens via git credentials
   Models/                  Commit, Branch, FileChange, FileDiff, Stash, Tag, InProgressOperation…
   Repository.swift         Every git operation, each `@concurrent` (never on the main actor)
   Repository+StashTagsUndo.swift, Repository+History.swift (blame, file history, PR checkout),
-  Repository+InteractiveRebase.swift
+  Repository+InteractiveRebase.swift (incl. --rebase-merges), Repository+SubmodulesWorktrees.swift,
+  Repository+CommitSummary.swift
   Watching/                FSEvents → AsyncStream<RepositoryChange>
 Sources/GitDesk            The app (MainActor by default).
   App/                     App, commands, main.swift (also the askpass entry point), AskPass
-  Models/                  RepositoryModel (+Undo, +StashesTags), HistoryModel, StashDetailModel,
-                           ConsoleModel, SettingsModel, UserFacingError, UndoEntry…
+  AI/                      Commit message suggestions (FoundationModels on-device, Claude API), API key store
+  Models/                  RepositoryModel (+Undo, +StashesTags, +Hosting, +AI…), HistoryModel,
+                           PullRequestsModel, ConsoleModel, SettingsModel, UserFacingError, UndoEntry…
   Views/                   Welcome, Main, Changes, Diff, History, Stashes, Branches, Console, Settings
 Support/                   Info.plist, GitDesk.xcconfig (bundle id + version), AppIcon.icns,
                            Resources/ (Assets.xcassets, Localizable.xcstrings)
@@ -160,18 +174,12 @@ points at each release's DMG. The repository must be **public** so the app can d
 Keep `build/updates/` between releases (it holds the previous DMGs `generate_appcast` uses to list
 older versions and build delta updates).
 
-## Ideas for later
-
-- Submodules and worktrees; interactive rebase across merges (`--rebase-merges`).
-- CI status on commits and pull requests; reviewing PRs (comments, approvals) inside the app.
-- Commit message suggestions with AI.
-- Bitbucket and Azure DevOps support.
-
 ## Security and privacy
 
 No telemetry, no analytics, no accounts. GitDesk asks before running anything a repository's own
-settings would run, and it only talks to your git remotes, your GitHub/GitLab host when you use those
-features, and GitHub for updates if you allow it. Details and how to report a vulnerability:
+settings would run, and it only talks to your git remotes, your GitHub/GitLab/Bitbucket/Azure DevOps
+host when you use those features, Anthropic only if you choose Claude for commit message suggestions,
+and GitHub for updates if you allow it. Details and how to report a vulnerability:
 [SECURITY.md](SECURITY.md).
 
 ## Contributing

@@ -16,6 +16,7 @@ public enum GitFailure: Sendable, Equatable {
     case nothingToCommit
     case identityUnknown
     case repositoryLocked
+    case worktreeHasChanges
     case unknown
 
     public init(_ error: GitError) {
@@ -54,6 +55,7 @@ public enum GitFailure: Sendable, Equatable {
             return .identityUnknown
         }
         if has("index.lock") || has("another git process seems to be running") { return .repositoryLocked }
+        if has("contains modified or untracked files") { return .worktreeHasChanges }
         return .unknown
     }
 }
