@@ -1,0 +1,25 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    name: Build and test
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Show toolchain
+        run: |
+          xcodebuild -version
+          swift --version
+          git --version
+      - name: Test (GitCore + app models, against real git)
+        run: swift test
+      - name: Build the app bundle
+        run: scripts/bundle.sh release
+      - name: Build the Xcode project
+        run: xcodebuild -project GitDesk.xcodeproj -scheme "GitDesk App" -configuration Debug -derivedDataPath build/DerivedData CODE_SIGNING_ALLOWED=NO build
