@@ -24,7 +24,8 @@ final class RepositoryModel {
     private(set) var worktrees: [Worktree] = []
     /// Set when origin is on GitHub, GitLab, Bitbucket or Azure DevOps.
     var pullRequests: PullRequestsModel?
-    /// Bumped whenever `status` actually changes; diff panes reload on it.
+    /// Bumped after every refresh; the diff pane reloads on it. Not only when `status` changes:
+    /// editing a file that is already modified (or new) leaves `git status` exactly the same.
     private(set) var statusGeneration = 0
     /// A background refresh failed (shown as a banner, never as a modal alert).
     private(set) var refreshErrorMessage: String?
@@ -243,6 +244,7 @@ final class RepositoryModel {
                 await refreshHosting()
             }
             apply(try await newStatus)
+            statusGeneration += 1
             refreshErrorMessage = nil
 
             if reloadHistory { await history.reload() }
@@ -257,7 +259,6 @@ final class RepositoryModel {
     private func apply(_ newStatus: RepositoryStatus) {
         guard newStatus != status else { return }
         status = newStatus
-        statusGeneration += 1
 
         // Keep the selection meaningful: a file that moved between Staged and Changes stays selected.
         let all = newStatus.staged + newStatus.unstaged + newStatus.conflicted

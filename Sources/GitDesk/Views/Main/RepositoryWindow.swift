@@ -4,7 +4,9 @@ import SwiftUI
 struct RepositoryWindow: View {
     @Bindable var model: RepositoryModel
     @SceneStorage("isConsoleVisible") private var isConsoleVisible = false
+    @SceneStorage("consoleWidth") private var consoleWidth = 360.0
     @State private var columnVisibility = NavigationSplitViewVisibility.all
+    @State private var window = WindowReference()
     @Environment(\.undoManager) private var undoManager
     #if DEBUG
     @Environment(\.openWindow) private var openWindow
@@ -15,16 +17,29 @@ struct RepositoryWindow: View {
             SidebarView(model: model)
                 .navigationSplitViewColumnWidth(min: 200, ideal: 240, max: 360)
         } detail: {
-            // A VStack, not safeAreaInset: the AppKit-backed split views below ignore safe-area insets.
-            VStack(spacing: 0) {
-                OperationBanner(model: model)
-                RepositoryDetail(model: model)
+            GeometryReader { geometry in
+                HStack(spacing: 0) {
+                    // A VStack, not safeAreaInset: the AppKit-backed lists below ignore safe-area insets.
+                    VStack(spacing: 0) {
+                        OperationBanner(model: model)
+                        RepositoryDetail(model: model)
+                    }
+                    .frame(minWidth: Self.detailMinWidth, maxWidth: .infinity, maxHeight: .infinity)
+                    .overlay(alignment: .bottom) { UndoToast(model: model) }
+
+                    if isConsoleVisible {
+                        // The console gives up width before the screen next to it does.
+                        ConsolePanel(console: model.console, width: $consoleWidth,
+                                     maxWidth: geometry.size.width - Self.detailMinWidth)
+                            .transition(.move(edge: .trailing))
+                    }
+                }
             }
-            .overlay(alignment: .bottom) { UndoToast(model: model) }
+            .frame(minWidth: Self.detailMinWidth + (isConsoleVisible ? Self.consoleMinWidth : 0))
         }
-        .inspector(isPresented: $isConsoleVisible) {
-            ConsoleView(console: model.console)
-                .inspectorColumnWidth(min: 280, ideal: 360, max: 560)
+        .background(WindowReader(reference: window))
+        .onChange(of: isConsoleVisible, initial: true) {
+            if isConsoleVisible { makeRoomForConsole() }
         }
         .toolbar {
             RepositoryToolbar(model: model, isConsoleVisible: $isConsoleVisible)
@@ -96,6 +111,18 @@ struct RepositoryWindow: View {
                 await model.history.reload()
                 if model.history.rows.count > 2 { model.prepareInteractiveRebase(from: model.history.rows[2].commit) }
             }
+            try? await Task.sleep(for: .milliseconds(300)) // let the window reader find the window
+            if let width = DebugSnapshot.windowWidth, let window = window.window {
+                var frame = window.frame
+                frame.size.width = width
+                window.setFrame(frame, display: true)
+            }
+            if DebugSnapshot.showsConsole {
+                try? await Task.sleep(for: .milliseconds(500))
+                isConsoleVisible = true
+                try? await Task.sleep(for: .seconds(2))
+                if let window = window.window { DebugSnapshot.dumpViews(of: window) }
+            }
             if let suffix = DebugSnapshot.initialFileSuffix,
                let change = (model.status.staged + model.status.unstaged).first(where: { $0.path.hasSuffix(suffix) }) {
                 model.selectedChangeIDs = [change.id]
@@ -103,6 +130,29 @@ struct RepositoryWindow: View {
 
         }
         #endif
+    }
+
+    static let consoleMinWidth = CGFloat(ConsolePanel.widthRange.lowerBound)
+    /// The widest minimum of the two-pane screens (History: 240 + 320).
+    static let detailMinWidth: CGFloat = 560
+    /// The sidebar column takes 250 points (240 plus its inset).
+    static let sidebarWidth: CGFloat = 250
+    static let minimumWidthWithConsole: CGFloat = sidebarWidth + detailMinWidth + consoleMinWidth
+
+    /// Opening the console must not squeeze the screens off the window's edge: the window grows
+    /// when the screen has room (like Xcode's inspectors); otherwise the console narrows down to its
+    /// minimum and, if that's still too wide, the sidebar folds away (it can be shown again any time).
+    private func makeRoomForConsole() {
+        // Deferred: on launch (console restored as open) the view isn't in its window yet.
+        Task {
+            guard let window = window.window else { return }
+            let sidebar = columnVisibility == .detailOnly ? 0 : Self.sidebarWidth
+            let console = min(max(consoleWidth, ConsolePanel.widthRange.lowerBound), ConsolePanel.widthRange.upperBound)
+            window.growToFit(width: sidebar + Self.detailMinWidth + console)
+            if window.frame.width < sidebar + Self.detailMinWidth + Self.consoleMinWidth {
+                columnVisibility = .detailOnly
+            }
+        }
     }
 }
 

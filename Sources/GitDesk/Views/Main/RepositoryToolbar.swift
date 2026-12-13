@@ -34,9 +34,10 @@ struct RepositoryToolbar: ToolbarContent {
 
         ToolbarItem(placement: .primaryAction) {
             Button(isConsoleVisible ? "Hide Git Console" : "Show Git Console", systemImage: "terminal") {
-                isConsoleVisible.toggle()
+                withAnimation(.snappy(duration: 0.25)) { isConsoleVisible.toggle() }
             }
-            .help("Show every git command GitDesk runs")
+            .keyboardShortcut("c", modifiers: [.command, .shift])
+            .help("Show every git command GitDesk runs (⇧⌘C)")
         }
     }
 

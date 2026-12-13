@@ -11,6 +11,8 @@ struct RootView: View {
     @State private var loadGeneration = 0
     /// The URL this window currently claims in the registry.
     @State private var claimedURL: URL?
+    /// Shared with `RepositoryWindow` (same scene, same key).
+    @SceneStorage("isConsoleVisible") private var isConsoleVisible = false
 
     @Environment(RecentRepositoriesStore.self) private var recents
     @Environment(WindowRegistry.self) private var windows
@@ -22,6 +24,9 @@ struct RootView: View {
     var body: some View {
         RootContent(model: model, repositoryURL: repositoryURL, openingError: openingError,
                     pendingTrust: pendingTrust, open: open, trust: trustPending, cancelTrust: cancelPending)
+            // The only minimum width of the window (an outer frame would hide this one): with the Git
+            // console open the window can't get narrower than sidebar + screen + console.
+            .frame(minWidth: model != nil && isConsoleVisible ? RepositoryWindow.minimumWidthWithConsole : 900)
             .task(id: LoadRequest(url: repositoryURL, generation: loadGeneration)) { await loadRepository() }
             .onOpenURL(perform: handleOpenRequest)
             .onDisappear { claim(nil) }

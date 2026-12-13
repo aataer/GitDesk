@@ -69,7 +69,7 @@ private struct PullRequestsContent: View {
         case .loaded(let requests):
             HStack(spacing: 0) {
                 PullRequestList(model: model, pullRequests: pullRequests, requests: requests)
-                    .frame(minWidth: 260, idealWidth: 320, maxWidth: 380)
+                    .frame(minWidth: 220, idealWidth: 320, maxWidth: 380)
                 Divider()
                 Group {
                     if let detail = pullRequests.detail {
@@ -81,7 +81,7 @@ private struct PullRequestsContent: View {
                                                description: Text("See its checks and conversation, review its changes, and approve it."))
                     }
                 }
-                .frame(minWidth: 360, maxWidth: .infinity, maxHeight: .infinity)
+                .frame(minWidth: 300, maxWidth: .infinity, maxHeight: .infinity)
                 .layoutPriority(1)
             }
         }

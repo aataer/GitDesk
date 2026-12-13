@@ -34,6 +34,28 @@ enum DebugSnapshot {
 
     static var showsAllBranches: Bool { environment["GITDESK_SECTION"] == "history-all" }
 
+    /// `GITDESK_WIDTH=900` resizes the repository window, to check narrow layouts.
+    static var windowWidth: CGFloat? { environment["GITDESK_WIDTH"].flatMap(Double.init).map { CGFloat($0) } }
+
+    /// `GITDESK_CONSOLE=1` opens the Git console after launch.
+    static var showsConsole: Bool { environment["GITDESK_CONSOLE"] == "1" }
+
+    /// `GITDESK_VIEWDUMP=/tmp/views.txt` writes the window's AppKit view frames, to debug layout.
+    static func dumpViews(of window: NSWindow) {
+        guard let path = environment["GITDESK_VIEWDUMP"], let root = window.contentView?.superview else { return }
+        var lines = ["window minSize=\(window.minSize) contentMinSize=\(window.contentMinSize)"]
+        func visit(_ view: NSView, depth: Int) {
+            guard depth < 14 else { return }
+            let frame = view.convert(view.bounds, to: nil)
+            lines.append(String(repeating: "  ", count: depth)
+                + "\(type(of: view)) x=\(Int(frame.minX)) w=\(Int(frame.width)) h=\(Int(frame.height))"
+                + (view.isHidden ? " hidden" : ""))
+            for child in view.subviews { visit(child, depth: depth + 1) }
+        }
+        visit(root, depth: 0)
+        try? lines.joined(separator: "\n").write(toFile: path, atomically: true, encoding: .utf8)
+    }
+
     /// Writes a PNG of `window` if `GITDESK_SNAPSHOT` is set.
     static func capture(_ window: NSWindow) {
         guard let path = environment["GITDESK_SNAPSHOT"],

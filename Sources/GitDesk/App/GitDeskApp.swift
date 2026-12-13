@@ -11,7 +11,7 @@ struct GitDeskApp: App {
             RootView(repositoryURL: $repositoryURL)
                 .environment(recents)
                 .environment(appDelegate.windows)
-                .frame(minWidth: 900, idealWidth: 1240, minHeight: 560, idealHeight: 800)
+                .frame(idealWidth: 1240, minHeight: 560, idealHeight: 800) // min width: RootView
         }
         .defaultSize(width: 1240, height: 800)
         .windowResizability(.contentMinSize)
@@ -25,7 +25,6 @@ struct GitDeskApp: App {
             }
             RepositoryCommands(recents: recents)
             SidebarCommands()
-            InspectorCommands()
             ToolbarCommands()
         }
 

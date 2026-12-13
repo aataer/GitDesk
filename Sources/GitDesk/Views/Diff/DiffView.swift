@@ -32,6 +32,12 @@ struct DiffView: View {
         if diff.isBinary {
             ContentUnavailableView("Binary File", systemImage: "doc.zipper",
                                    description: Text("This file isn't text, so there is nothing to compare line by line."))
+        } else if diff.isEmpty, diff.isNewFile {
+            ContentUnavailableView("Empty File", systemImage: "doc",
+                                   description: Text("This new file has no content yet."))
+        } else if diff.isEmpty, diff.isDeletedFile {
+            ContentUnavailableView("Empty File", systemImage: "doc",
+                                   description: Text("The deleted file had no content."))
         } else if diff.isEmpty {
             ContentUnavailableView("No Text Changes", systemImage: "equal.circle",
                                    description: Text("Only file metadata (like permissions) changed."))

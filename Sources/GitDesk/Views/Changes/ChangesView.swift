@@ -4,18 +4,17 @@ import SwiftUI
 /// Working-tree changes: file list + commit box on the left, diff on the right.
 struct ChangesView: View {
     @Bindable var model: RepositoryModel
+    @SceneStorage("changesListWidth") private var listWidth = 320.0
 
     var body: some View {
-        HSplitView {
+        ResizableSplit(axis: .horizontal, firstSize: $listWidth, firstRange: 220...420, secondMinimum: 300) {
             VStack(spacing: 0) {
                 FileChangeList(model: model)
                 Divider()
                 CommitComposer(model: model)
             }
-            .frame(minWidth: 260, idealWidth: 320, maxWidth: 420)
-
+        } second: {
             ChangesDiffPane(model: model)
-                .frame(minWidth: 360, maxWidth: .infinity, maxHeight: .infinity)
         }
         .task(id: DiffRequest(selection: model.selectedChangeIDs, generation: model.statusGeneration)) {
             await model.loadSelectedDiff()

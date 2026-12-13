@@ -6,13 +6,13 @@ struct HistoryView: View {
     let model: RepositoryModel
     @Bindable var history: HistoryModel
     let revision: String
+    @SceneStorage("historyTableHeight") private var tableHeight = 340.0
 
     var body: some View {
-        VSplitView {
+        ResizableSplit(axis: .vertical, firstSize: $tableHeight, firstRange: 160...2000, secondMinimum: 220) {
             CommitTable(model: model, history: history)
-                .frame(minHeight: 160, idealHeight: 340, maxHeight: .infinity)
+        } second: {
             CommitDetailPane(model: model, history: history)
-                .frame(minHeight: 220, idealHeight: 380, maxHeight: .infinity)
         }
         .task(id: HistoryRequest(revision: revision, scope: history.scope)) {
             await history.show(revision: revision)

@@ -141,6 +141,20 @@ struct RepositoryIntegrationTests {
         #expect(error?.exitCode == 1)
     }
 
+    /// Editors often create a file empty and fill it a moment later; the status line stays `??`
+    /// both times, so only the diff tells them apart.
+    @Test func emptyNewFileThenFilled() async throws {
+        try write("", to: "index.html")
+        let change = FileChange(path: "index.html", kind: .untracked, area: .untracked)
+        let empty = try await repository.diff(for: change)
+        #expect(empty.isNewFile && empty.isEmpty)
+        let statusBefore = try await repository.status()
+
+        try write("<html>\n</html>\n", to: "index.html")
+        #expect(try await repository.status() == statusBefore)
+        #expect(try await repository.diff(for: change).additions == 2)
+    }
+
     @Test func cloneReportsProgress() async throws {
         try write("x\n", to: "x.txt")
         try await repository.stageAll()

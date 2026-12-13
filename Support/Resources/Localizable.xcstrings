@@ -2397,6 +2397,16 @@
         }
       }
     },
+    "Empty File": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Boş Dosya"
+          }
+        }
+      }
+    },
     "Every commit is dropped. Drop fewer commits, or delete the branch instead.": {
       "localizations": {
         "tr": {
@@ -3325,17 +3335,6 @@
         }
       }
     },
-    "No GitHub or GitLab Remote": {
-      "extractionState": "stale",
-      "localizations": {
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "GitHub veya GitLab Remote'u Yok"
-          }
-        }
-      }
-    },
     "No History": {
       "localizations": {
         "tr": {
@@ -3892,17 +3891,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Çekme başarısız oldu"
-          }
-        }
-      }
-    },
-    "Pull requests appear when “origin” points to GitHub or GitLab.": {
-      "extractionState": "stale",
-      "localizations": {
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "“origin” GitHub veya GitLab'ı gösterdiğinde pull request'ler burada görünür."
           }
         }
       }
@@ -4791,12 +4779,12 @@
         }
       }
     },
-    "Show every git command GitDesk runs": {
+    "Show every git command GitDesk runs (⇧⌘C)": {
       "localizations": {
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "GitDesk'in çalıştırdığı her git komutunu göster"
+            "value": "GitDesk'in çalıştırdığı her git komutunu göster (⇧⌘C)"
           }
         }
       }
@@ -5371,6 +5359,16 @@
         }
       }
     },
+    "The deleted file had no content.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Silinen dosyanın içeriği yoktu."
+          }
+        }
+      }
+    },
     "The first commit can't be squashed or fixed up: there's nothing above it to combine with.": {
       "localizations": {
         "tr": {
@@ -5517,17 +5515,6 @@
         }
       }
     },
-    "These commits include a merge. Editing history across merges isn't supported yet.": {
-      "extractionState": "stale",
-      "localizations": {
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bu commit'ler arasında bir merge var. Merge'lerin üzerinden geçmiş düzenleme henüz desteklenmiyor."
-          }
-        }
-      }
-    },
     "These lines go back to their last staged or committed version. This can't be undone.": {
       "localizations": {
         "tr": {
@@ -5634,6 +5621,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bu sağlayıcıda bu özellik yok."
+          }
+        }
+      }
+    },
+    "This new file has no content yet.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu yeni dosyanın henüz içeriği yok."
           }
         }
       }
